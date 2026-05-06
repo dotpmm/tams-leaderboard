@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAMS Mod Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root{
+      --bg: #000;
+      --panel: #0b0b0b;
+      --panel2: #0f0f0f;
+      --border: #232323;
+      --text: #fff;
+      --muted: #a3a3a3;
+      --muted2: #737373;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --radius: 14px;
+      --shadow: 0 1px 0 rgba(255,255,255,0.06), 0 18px 60px rgba(0,0,0,0.65);
+    }
+
+    html, body { height: 100%; }
+    body{
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .wrap{
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap: 2px;
+    }
+    .title{
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+      text-transform: uppercase;
+    }
+    .subtitle{
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot{
+      width: 8px; height: 8px;
+      border-radius: 999px;
+      background: var(--danger);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.06);
+      flex-shrink: 0;
+    }
+    .dot.ok{ background: var(--ok); }
+
+    main{
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px 24px 30px;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 380px 1fr;
+      align-items: start;
+    }
+
+    @media (max-width: 980px){
+      main{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-h{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background: rgba(0,0,0,0.35);
+    }
+
+    .card-h h2{
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .card-b{ padding: 16px; }
+
+    .form{
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+    }
+
+    label{
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, select{
+      width: 100%;
+      background: #000;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+      font-size: 14px;
+    }
+    input:focus, select:focus{
+      border-color: rgba(255,255,255,0.45);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.10);
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap: 8px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #fff;
+      color: #000;
+      user-select: none;
+      transition: transform 0.08s ease, background 0.2s ease;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn.secondary{
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .hint{
+      color: var(--muted2);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .toast{
+      display:none;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+    .toast.show{ display:block; }
+    .toast.ok{ border-color: rgba(34,197,94,0.35); }
+    .toast.err{ border-color: rgba(239,68,68,0.35); }
+
+    table{
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    thead th{
+      text-align:left;
+      padding: 10px 14px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.35);
+    }
+
+    th.c-r{ width: 56px; }
+    th.c-s{ width: 140px; text-align:right; }
+
+    tbody td{
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    tbody tr:last-child td{ border-bottom: none; }
+
+    td.rank{
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    td.user{ font-weight: 600; }
+    td.score{
+      text-align:right;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      overflow: visible;
+      text-overflow: clip;
+    }
+
+    .empty{
+      padding: 28px 14px;
+      color: var(--muted2);
+      text-align: center;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="title">TAMS Mod Dash</div>
+      </div>
+      <div class="pill">
+        <div class="dot" id="dot"></div>
+        <span id="status">Idle</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="card-h">
+          <h2>Update score</h2>
+        </div>
+        <div class="card-b">
+          <form class="form" id="form">
+            <div class="row">
+              <label>
+                Event
+                <select id="event">
+                  <option value="1">Event 1</option>
+                  <option value="2">Event 2</option>
+                  <option value="3">Event 3</option>
+                  <option value="4">Event 4</option>
+                  <option value="5">Event 5</option>
+                  <option value="6">Event 6</option>
+                  <option value="7">Event 7</option>
+                  <option value="8">Event 8</option>
+                  <option value="9">Event 9</option>
+                  <option value="10">Event 10</option>
+                </select>
+              </label>
+              <label>
+                Score
+                <input id="score" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required />
+              </label>
+            </div>
+
+            <label>
+              Participant name
+              <input id="username" type="text" maxlength="100" required />
+            </label>
+
+            <div class="row">
+              <button class="btn" type="submit">Submit update</button>
+              <button class="btn secondary" id="refresh" type="button">Refresh leaderboard</button>
+            </div>
+
+            <div class="toast" id="toast"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h">
+          <h2 id="lb-title">Leaderboard - Event 1</h2>
+          <div class="pill" style="padding:6px 10px">
+            <span id="count">0 participants</span>
+          </div>
+        </div>
+        <div style="overflow:auto; max-height: calc(100vh - 140px);">
+          <table>
+            <thead>
+              <tr>
+                <th class="c-r">Rank</th>
+                <th>Participant</th>
+                <th class="c-s" style="text-align:right">Score</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr><td colspan="3" class="empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const dot = el("dot");
+    const statusEl = el("status");
+    const toast = el("toast");
+    const tbody = el("tbody");
+    const count = el("count");
+    const lbTitle = el("lb-title");
+
+    const eventSel = el("event");
+    const scoreInput = el("score");
+    const userInput = el("username");
+    const refreshBtn = el("refresh");
+    const form = el("form");
+
+    let ws = null;
+    let reconnTimer = null;
+
+    function setStatus(ok, text) {
+      dot.classList.toggle("ok", !!ok);
+      statusEl.textContent = text;
+    }
+
+    function showToast(kind, text) {
+      toast.className = "toast show " + (kind || "");
+      toast.textContent = text;
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    function renderRows(data) {
+      count.textContent = `${data.length} participant${data.length !== 1 ? "s" : ""}`;
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="empty">No scores yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map((entry, i) => {
+        const rank = i + 1;
+        return `<tr>
+          <td class="rank">${rank}</td>
+          <td class="user">${escHtml(entry.username)}</td>
+          <td class="score">${Number(entry.score).toLocaleString()}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function connectWs(room) {
+      if (ws) { ws.onclose = null; ws.close(); }
+      clearTimeout(reconnTimer);
+      renderRows([]);
+      lbTitle.textContent = `Leaderboard — Event ${room}`;
+      setStatus(false, "Connecting…");
+
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}/ws/${encodeURIComponent(room)}`);
+
+      ws.onopen = () => setStatus(true, "Live");
+
+      ws.onmessage = (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.type === "update") renderRows(msg.data || []);
+        } catch {}
+      };
+
+      ws.onclose = () => {
+        setStatus(false, "Reconnecting…");
+        reconnTimer = setTimeout(() => connectWs(room), 1500);
+      };
+
+      ws.onerror = () => ws.close();
+    }
+
+    async function submitUpdate(payload) {
+      setStatus(true, "Submitting…");
+      try {
+        const res = await fetch("/moderator/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const json = await res.json();
+        showToast("ok", `OK: ${json.username} • Event ${json.event_id} → ${json.score}`);
+        setStatus(true, "Updated");
+      } catch (e) {
+        setStatus(false, "Update failed");
+        showToast("err", `Update failed.\n\n${e}`);
+        throw e;
+      }
+    }
+
+    function startPolling() {
+      clearInterval(pollTimer);
+      pollTimer = setInterval(() => fetchEvent(eventSel.value), 2000);
+    }
+
+    eventSel.addEventListener("change", () => {
+      connectWs(eventSel.value);
+    });
+
+    refreshBtn.addEventListener("click", () => connectWs(eventSel.value));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      toast.className = "toast";
+
+      const payload = {
+        username: userInput.value.trim(),
+        event_id: Number(eventSel.value),
+        score: Number(scoreInput.value),
+      };
+
+      if (!payload.username) {
+        showToast("err", "Username is required.");
+        return;
+      }
+      if (!Number.isFinite(payload.event_id) || payload.event_id < 1 || payload.event_id > 10) {
+        showToast("err", "Event must be 1..10.");
+        return;
+      }
+      if (!Number.isFinite(payload.score) || payload.score < 0) {
+        showToast("err", "Score must be a non-negative integer.");
+        return;
+      }
+
+      try {
+        await submitUpdate(payload);
+        connectWs(String(payload.event_id));
+      } catch {}
+    });
+
+    // boot
+    connectWs(eventSel.value);
+  </script>
+</body>
+</html>
+
