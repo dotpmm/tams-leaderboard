@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAMS Leaderboards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000;
+      --surface: #0b0b0b;
+      --surface2: #0f0f0f;
+      --border: #232323;
+      --text: #fff;
+      --text-muted: #a3a3a3;
+      --green: #22c55e;
+      --red: #ef4444;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      transition: background 0.3s;
+    }
+    .dot.connected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+    .tabs-wrapper {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-wrapper::-webkit-scrollbar { display: none; }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      min-width: max-content;
+    }
+
+    .tab {
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: rgba(255,255,255,0.65);
+    }
+
+    main {
+      flex: 1;
+      padding: 24px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .room-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .room-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .entry-count {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: var(--surface2);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    tbody tr {
+      border-top: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: var(--surface2); }
+
+    tbody td {
+      padding: 14px 16px;
+      font-size: 14px;
+    }
+
+    .rank {
+      font-weight: 700;
+      width: 52px;
+      color: var(--text-muted);
+    }
+    .rank-1 { color: var(--text); }
+    .rank-2 { color: rgba(255,255,255,0.88); }
+    .rank-3 { color: rgba(255,255,255,0.78); }
+
+    .username { font-weight: 500; }
+
+    .score {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .empty {
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    tbody tr { animation: fadeIn 0.2s ease both; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TAMS Leaderboard</div>
+  <div class="status">
+    <div class="dot" id="dot"></div>
+    <span id="status-text">Connecting...</span>
+  </div>
+</header>
+
+<div class="tabs-wrapper">
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<main>
+  <div class="room-header">
+    <div class="room-title" id="room-title">Event 1</div>
+    <div class="entry-count" id="entry-count">0 participants</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Participant</th>
+          <th style="text-align:right">Score</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+  const ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: String(i + 1), label: `Event ${i + 1}` }));
+
+  let currentRoom = "1";
+  let ws = null;
+  let reconnectTimer = null;
+
+  const tabsEl = document.getElementById("tabs");
+  const tbody = document.getElementById("tbody");
+  const dot = document.getElementById("dot");
+  const statusText = document.getElementById("status-text");
+  const roomTitle = document.getElementById("room-title");
+  const entryCount = document.getElementById("entry-count");
+
+  ROOMS.forEach(room => {
+    const tab = document.createElement("div");
+    tab.className = "tab" + (room.id === currentRoom ? " active" : "");
+    tab.textContent = room.label;
+    tab.dataset.room = room.id;
+    tab.addEventListener("click", () => switchRoom(room.id));
+    tabsEl.appendChild(tab);
+  });
+
+  function switchRoom(roomId) {
+    if (roomId === currentRoom && ws && ws.readyState === WebSocket.OPEN) return;
+    currentRoom = roomId;
+    document.querySelectorAll(".tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.room === roomId);
+    });
+    const room = ROOMS.find(r => r.id === roomId);
+    roomTitle.textContent = room ? room.label : roomId;
+    renderRows([]);
+    connect();
+  }
+
+  function setStatus(connected, label) {
+    dot.className = "dot" + (connected ? " connected" : "");
+    statusText.textContent = label;
+  }
+
+  function renderRows(data) {
+    entryCount.textContent = `${data.length} participant${data.length !== 1 ? "s" : ""}`;
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="3" class="empty">No scores yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map((entry, i) => {
+      const rank = i + 1;
+      const rankClass = rank <= 3 ? ` rank-${rank}` : "";
+      return `<tr>
+        <td class="rank${rankClass}">${rank}</td>
+        <td class="username">${escHtml(entry.username)}</td>
+        <td class="score">${entry.score.toLocaleString()}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function connect() {
+    if (ws) { ws.onclose = null; ws.close(); }
+    clearTimeout(reconnectTimer);
+    setStatus(false, "Connecting...");
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    ws = new WebSocket(`${proto}://${location.host}/ws/${currentRoom}`);
+
+    ws.onopen = () => setStatus(true, "Live");
+
+    ws.onmessage = e => {
+      try {
+        const msg = JSON.parse(e.data);
+        if (msg.type === "update") renderRows(msg.data);
+      } catch {}
+    };
+
+    ws.onclose = () => {
+      setStatus(false, "Reconnecting...");
+      reconnectTimer = setTimeout(connect, 2500);
+    };
+
+    ws.onerror = () => ws.close();
+  }
+
+  connect();
+</script>
+</body>
+</html>

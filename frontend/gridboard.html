@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAMS - Gridboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000;
+      --surface: #0b0b0b;
+      --surface2: #0f0f0f;
+      --border: #232323;
+      --text: #fff;
+      --muted: #a3a3a3;
+      --green: #22c55e;
+      --red: #ef4444;
+      --glow: rgba(255,255,255,0.10);
+      --fz-header: clamp(14px, 1.6vh, 22px);
+      --fz-table: clamp(11px, 1.25vh, 18px);
+      --fz-score: clamp(12px, 1.4vh, 20px);
+      --radius: 14px;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      height: 54px;
+    }
+
+    .logo {
+      font-size: var(--fz-header);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    #clock {
+      font-size: var(--fz-header);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+    .dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 10px;
+      padding: 10px;
+      height: calc(100vh - 54px);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.4s, box-shadow 0.4s;
+      position: relative;
+    }
+
+    .panel.flash {
+      border-color: rgba(255,255,255,0.55);
+      box-shadow: 0 0 18px var(--glow);
+    }
+
+    .panel-header {
+      background: var(--surface2);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .panel-count {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .panel-table {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    thead th {
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th.col-rank { width: 36px; }
+    th.col-score { text-align: right; width: clamp(92px, 18%, 150px); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody td {
+      padding: 6px 10px;
+      font-size: var(--fz-table);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .col-rank {
+      font-weight: 700;
+      width: 36px;
+      color: var(--muted);
+    }
+    .rank-1 { color: var(--text); }
+    .rank-2 { color: rgba(255,255,255,0.88); }
+    .rank-3 { color: rgba(255,255,255,0.78); }
+
+    .col-name { font-weight: 500; }
+
+    .col-score {
+      text-align: right;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--fz-score);
+      width: clamp(92px, 18%, 150px);
+      overflow: visible;
+      text-overflow: clip;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 16px 10px;
+    }
+
+    @keyframes rowPop {
+      0% { background: rgba(255,255,255,0.10); }
+      100% { background: transparent; }
+    }
+    .row-new { animation: rowPop 0.8s ease forwards; }
+
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+  <div id="header">
+    <div class="logo">TAMS Gridboard</div>
+    <div class="header-right">
+      <div id="clock">--:--:--</div>
+      <div class="status">
+        <div class="dot" id="dot"></div>
+        <span id="status-text">Connecting…</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="grid"></div>
+
+  <script>
+    const MAX_ROWS = 8;
+
+    const clockEl = document.getElementById('clock');
+    function tickClock() {
+      clockEl.textContent = new Date().toLocaleTimeString('en-IN', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+      });
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    const grid = document.getElementById('grid');
+    const panels = {};
+
+    for (let i = 1; i <= 10; i++) {
+      const id = String(i);
+
+      const panel = document.createElement('div');
+      panel.className = 'panel';
+      panel.id = `panel-${id}`;
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <span class="panel-title">Event ${i}</span>
+          <span class="panel-count" id="count-${id}">0 participants</span>
+        </div>
+        <div class="panel-table">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-name">Participant</th>
+                <th class="col-score">Score</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-${id}"></tbody>
+          </table>
+        </div>`;
+
+      grid.appendChild(panel);
+      panels[id] = {
+        panelEl: panel,
+        tbodyEl: document.getElementById(`tbody-${id}`),
+        countEl: document.getElementById(`count-${id}`),
+      };
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function renderPanel(id, data, flash = false) {
+      const { panelEl, tbodyEl, countEl } = panels[id];
+      const rows = data.slice(0, MAX_ROWS);
+
+      countEl.textContent = `${data.length} participant${data.length !== 1 ? 's' : ''}`;
+
+      if (!rows.length) {
+        tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="3">No scores yet</td></tr>`;
+      } else {
+        tbodyEl.innerHTML = rows.map((entry, i) => {
+          const rank = i + 1;
+          const rankClass = rank <= 3 ? ` rank-${rank}` : '';
+          return `<tr class="row-new">
+            <td class="col-rank${rankClass}">${rank}</td>
+            <td class="col-name">${escHtml(entry.username)}</td>
+            <td class="col-score">${Number(entry.score).toLocaleString()}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      if (flash) {
+        panelEl.classList.add('flash');
+        setTimeout(() => panelEl.classList.remove('flash'), 1200);
+      }
+    }
+
+    const dot = document.getElementById('dot');
+    const statusText = document.getElementById('status-text');
+    let ws = null;
+    let reconnTimer = null;
+
+    function setStatus(connected, label) {
+      dot.className = 'dot' + (connected ? ' connected' : '');
+      statusText.textContent = label;
+    }
+
+    function connect() {
+      if (ws) { ws.onclose = null; ws.close(); }
+      clearTimeout(reconnTimer);
+      setStatus(false, 'Connecting…');
+
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      ws = new WebSocket(`${proto}://${location.host}/ws/gridboard`);
+
+      ws.onopen = () => setStatus(true, 'Live');
+
+      ws.onmessage = e => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.type === 'full_update') {
+            const changed = msg.event_id !== null ? String(msg.event_id) : null;
+            for (const [id, data] of Object.entries(msg.events)) {
+              renderPanel(id, data, id === changed);
+            }
+          }
+        } catch {}
+      };
+
+      ws.onclose = () => {
+        setStatus(false, 'Reconnecting…');
+        reconnTimer = setTimeout(connect, 2500);
+      };
+
+      ws.onerror = () => ws.close();
+    }
+
+    connect();
+  </script>
+</body>
+</html>
+
