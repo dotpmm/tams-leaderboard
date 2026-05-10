@@ -145,6 +145,6 @@ async def moderator_update(body: UpdateRequest, db: AsyncSession = Depends(get_d
         await publish_update(payload)
         logger.info("Updated %s event=%d score=%d", body.username, body.event_id, body.score)
         return {"status": "ok", "username": body.username, "event_id": body.event_id, "score": body.score}
-    except Exception as exc:
-        logger.error("Update failed: %s", exc)
-        raise HTTPException(status_code=500, detail=str(exc))
+    except Exception:
+        logger.error("Update failed")
+        raise HTTPException(status_code=500, detail="INTERNAL SERVER ERROR")
