@@ -60,7 +60,13 @@ async def redis_listener(manager: Any) -> None:
     while True:
         pubsub = None
         try:
-            pubsub = _client.pubsub()
+            if _client is None:
+                logger.warning("Redis client is not initialized; retrying in 2s")
+                await asyncio.sleep(2)
+                continue
+
+            client = _client
+            pubsub = client.pubsub()
             await pubsub.subscribe(REDIS_CHANNEL)
             async for message in pubsub.listen():
                 if message["type"] != "message":
