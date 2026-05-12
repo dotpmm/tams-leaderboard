@@ -440,11 +440,6 @@
       }
     }
 
-    function startPolling() {
-      clearInterval(pollTimer);
-      pollTimer = setInterval(() => fetchEvent(eventSel.value), 2000);
-    }
-
     eventSel.addEventListener("change", () => {
       connectWs(eventSel.value);
     });

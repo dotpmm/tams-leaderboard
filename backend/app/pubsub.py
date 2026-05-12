@@ -1,6 +1,6 @@
 # this file handles redis
-# so basically , when u update the db, it gets updated and boardcasts it to its
-# subscribers 
+# so basically , when u update the db, it gets updated and broadcasts it to its
+# subscriber's 
 
 import asyncio
 import json
@@ -51,13 +51,22 @@ async def close_redis() -> None:
 
 
 async def publish_update(payload: str) -> None:
+    if _client is None:
+        raise RuntimeError("Redis client is not initialized")
     await _client.publish(REDIS_CHANNEL, payload)
 
 
 async def redis_listener(manager: Any) -> None:
     while True:
+        pubsub = None
         try:
-            pubsub = _client.pubsub()
+            if _client is None:
+                logger.warning("Redis client is not initialized; retrying in 2s")
+                await asyncio.sleep(2)
+                continue
+
+            client = _client
+            pubsub = client.pubsub()
             await pubsub.subscribe(REDIS_CHANNEL)
             async for message in pubsub.listen():
                 if message["type"] != "message":
@@ -88,3 +97,6 @@ async def redis_listener(manager: Any) -> None:
         except Exception as exc:
             logger.warning("Redis listener error: %s : retrying in 2s", exc)
             await asyncio.sleep(2)
+        finally:
+            if pubsub:
+                await pubsub.close()
