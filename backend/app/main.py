@@ -138,5 +138,5 @@ async def moderator_update(body: schemas.UpdateRequest, db: AsyncSession = Depen
         logger.info("Updated %s event=%d score=%d", body.username, body.event_id, body.score)
         return {"status": "ok", "username": body.username, "event_id": body.event_id, "score": body.score}
     except Exception:
-        logger.error("Update failed")
+        logger.exception("Update failed")
         raise HTTPException(status_code=500, detail="INTERNAL SERVER ERROR")
