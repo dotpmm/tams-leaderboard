@@ -6,16 +6,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from . import crud, schemas
 from .config import NODE_ID
 from .db import (
     AsyncSessionLocal,
-    fetch_event_leaderboard,
     get_db,
     init_db,
-    upsert_score,
 )
 from .pubsub import cache, close_redis, init_redis, publish_update, redis_listener
 
@@ -68,7 +66,7 @@ async def lifespan(app: FastAPI):
     await init_db()
     async with AsyncSessionLocal() as db:
         for i in range(1, 11):
-            cache.set(str(i), await fetch_event_leaderboard(db, i))
+            cache.set(str(i), await crud.fetch_event_leaderboard(db, i))
     await init_redis()
     task = asyncio.create_task(redis_listener(manager), name="redis-listener")
     yield
@@ -127,17 +125,11 @@ async def ws_endpoint(room: str, websocket: WebSocket):
         manager.disconnect(room, websocket)
 
 
-class UpdateRequest(BaseModel):
-    username: str = Field(..., min_length=1, max_length=100)
-    event_id: int = Field(..., ge=1, le=10)
-    score: int = Field(..., ge=0)
-
-
 @app.post("/moderator/update")
-async def moderator_update(body: UpdateRequest, db: AsyncSession = Depends(get_db)):
+async def moderator_update(body: schemas.UpdateRequest, db: AsyncSession = Depends(get_db)):
     try:
-        await upsert_score(db, body.username, body.event_id, body.score)
-        event_data = await fetch_event_leaderboard(db, body.event_id)
+        await crud.upsert_score(db, body.username, body.event_id, body.score)
+        event_data = await crud.fetch_event_leaderboard(db, body.event_id)
         payload = json.dumps({
             "event_id": body.event_id,
             "event_data": event_data,
