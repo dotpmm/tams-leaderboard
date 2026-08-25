@@ -29,6 +29,10 @@ services:
       DATABASE_URL: postgresql+asyncpg://tams:tams@postgres:5432/leaderboard
       REDIS_URL: redis://redis:6379
       NODE_ID: local
+      EVENT_COUNT: ${EVENT_COUNT:-21}
+      SESSION_SECRET: "${SESSION_SECRET:?Set SESSION_SECRET in .env}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:?Set ADMIN_USERNAME in .env}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}"
     ports:
       - "8000:8000"
     depends_on:
@@ -39,4 +43,3 @@ services:
 
 volumes:
   postgres_data:
-

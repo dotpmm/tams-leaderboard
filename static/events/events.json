@@ -1,0 +1,610 @@
+{
+  "1": {
+    "name": "The Director’s Arena",
+    "slug": "the-directors-arena",
+    "category": "creative",
+    "description": "Lights, action! Teams will be given surprise themes on the spot and challenged to create an original short film within a limited time. From scripting and acting to shooting and editing, participants must work together to create the most entertaining, creative, and impactful cinematic masterpiece.",
+    "team_size": "4-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1 - The Plot Twist Begins",
+        "detail": "Pick a surprise theme on the spot and turn your wildest ideas into a movie-worthy script before time runs out."
+      },
+      {
+        "title": "Round 2 - Lights. Camera. Chaos.",
+        "detail": "Grab your squad, shoot your scenes, direct your actors, and race against the clock to create the ultimate short film."
+      },
+      {
+        "title": "Mini Madness - The Sketch Artist",
+        "detail": "Think you can draw? A volunteer describes a mysterious “suspect,” and participants must sketch them from the clues. The funniest or most accurate masterpiece wins."
+      },
+      {
+        "title": "Round 3 - The Big Premiere",
+        "detail": "Present your film to the audience and judges in a cinematic showdown filled with creativity, comedy, drama, and unexpected plot twists."
+      },
+      {
+        "title": "Finale - And the Award Goes To…",
+        "detail": "The best directors, storytellers, and creative masterminds walk away with glory, prizes, and serious bragging rights."
+      }
+    ],
+    "prerequisites": [
+      "One mobile phone per team for video shooting"
+    ],
+    "poster": "/static/events/01.webp",
+    "accent": "#a855f7"
+  },
+  "2": {
+    "name": "Treasure Trek",
+    "slug": "treasure-trek",
+    "category": "creative",
+    "description": "A legendary pirate treasure has been hidden somewhere on campus and students become pirate crews searching for it. To find the final treasure, teams must solve clues scan QR codes, complete mini challenges, and travel through different pirate zones around the university.",
+    "team_size": "10 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1: The Investigation & Briefing",
+        "detail": "All 120 teams gather at the starting point to receive their mission brief, learn the rules, and get assigned their          dedicated volunteer. Solve a thrilling murder mystery on-site to crack the case and unlock your unique starting QR code - prepare your crew and deploy into the wild hunt!"
+      },
+      {
+        "title": "Round 2: The Campus Sprint",
+        "detail": "The qualified top 60 teams race across campus, tackling fast-paced checkpoint challenges and navigating the terrain with speed and accuracy. Drive your team through the obstacles - only the sharpest 10 teams will survive the cut and advance."
+      },
+      {
+        "title": "Round 3: The Final Treasure Quest",
+        "detail": "The ultimate showdown for the 10 qualified finalist teams  Unravel 3 high-difficulty checkpoints to unlock the coordinates to the hidden Final Treasure Point. While the top 5 teams claim victory, only the absolute first crew to complete the ultimate task takes home the crown!"
+      }
+    ],
+    "prerequisites": [
+      "- 10 participants per team.",
+      "- Event theme props would be appreciated.",
+      "- One mobile phone per team"
+    ],
+    "poster": "/static/events/02.webp",
+    "accent": "#a855f7"
+  },
+  "3": {
+    "name": "Future City Challenge",
+    "slug": "future-city-challenge",
+    "category": "creative",
+    "description": "Future City Challenge is a strategy-based simulation inspired by Minecraft where teams design sustainable and technologically advanced cities. Participants plan infrastructure, manage real-world challenges, and present innovative urban solutions through four interactive rounds focused on smart city development, sustainability, and problem-solving skills.",
+    "team_size": "3-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1 - Spot the Mistakes",
+        "detail": "Kick off your urban planning journey with a rapid-fire Minecraft mayor challenge, where your team pitches one game-changing upgrade to level up a town. Then, face the real test: scan a chaotic city map, track down 10 major planning fails - like hospitals built next to noisy factories or missing drainage systems - and pitch smart, immediate fixes to outsmart the competition and punch your ticket to the next stage!"
+      },
+      {
+        "title": "Round 2 - Build Your Smart City",
+        "detail": "Grab your craft supplies and unleash your creativity as you build a living, 3D mini-metropolis from scratch! You'll design sleek residential zones, efficient transit lines, green parks, and renewable power grids before taking the floor for an intense 60-second pitch to the judges. While scores are tallied to reveal the Top 25 teams, test your world knowledge in a high-energy \"\"Guess the City\"\" landmark trivia showdown!"
+      },
+      {
+        "title": "Round 3 - Handle the Crisis",
+        "detail": "Just when your city feels complete, disaster strikes without warning! Draw a surprise crisis card - a sudden flood, massive blackout, or total traffic gridlock - and physically modify your 3D model on the spot to save your citizens. The ultimate Top 10 teams will step up to defend their crisis-proof blueprints in a final, high-stakes presentation to claim the championship title and supreme bragging rights!"
+      }
+    ],
+    "prerequisites": [
+      "Participants should possess basic problem-solving, communication, teamwork, and creative thinking skills.",
+      "No prior technical knowledge or specialized experience is required, making the event accessible and suitable for students.",
+      "One mobile phone per team is required."
+    ],
+    "poster": "/static/events/03.webp",
+    "accent": "#a855f7"
+  },
+  "4": {
+    "name": "Money Heist",
+    "slug": "money-heist",
+    "category": "science",
+    "description": "You're not watching the heist. You're planning it. One shot at the vault. Crack the entry codes, map your escape route around obstacles no one warned you about, then walk into a live simulation and pull it off before the clock runs out. Plan sharp. Adapt faster. Get away clean.",
+    "team_size": "4-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1 - Crack the Entry",
+        "detail": "Race against other teams to decode a set of cyphers, each harder than the last. Fastest, most accurate teams punch their way into Round 2."
+      },
+      {
+        "title": "Round 2 - Plan the Job",
+        "detail": "You're handed a map of campus, a set of \"skills\" to use as boosters, and obstacles standing between you and the vault. Plot your route, pitch it to the judges - then watch your plan get thrown a curveball mid-presentation. Only the sharpest planners survive the twist."
+      },
+      {
+        "title": "Round 3 - Pull the Heist",
+        "detail": "The final 10 teams step into a live simulated heist room. Three codes. Five minutes. No second attempts. The fastest 3 teams to escape take the gold."
+      }
+    ],
+    "prerequisites": [
+      "One mobile phone per team is required."
+    ],
+    "poster": "/static/events/04.webp",
+    "accent": "#3b82f6"
+  },
+  "5": {
+    "name": "Bid to Survive!",
+    "slug": "bid-to-survive",
+    "category": "management",
+    "description": "Bid to Survive throws your crew through fast-fire reality-show mind games, a high-stakes bidding economy where you barter for clues and sabotage your rivals, and a final round where trust is the only currency - and everyone's lying. Outwit. Outplay. Survive.",
+    "team_size": "3-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1 - The Trial: Four back-to-back mind games test every corner of your team: Memory Madness, Emotion Mimic, Build the Code, and the Distraction Challenge. Only the sharpest teams in each classroom move on.",
+        "detail": ""
+      },
+      {
+        "title": "Round 2 - The Bidding War: Earn tokens, then spend them wisely - bid for clue cards, hints, extra time, or the power to block a rival team outright. Crack both fragments and combine them first to punch your ticket to the finals.",
+        "detail": ""
+      },
+      {
+        "title": "Round 3 - The Showdown: The final four teams step into a live social deduction game. Roles are secret, nights are tense, accusations fly by day - and only the team left standing after the vote survives.",
+        "detail": ""
+      }
+    ],
+    "prerequisites": [
+      "- Basic communication, teamwork, and problem-solving skills",
+      "- No prior technical knowledge required",
+      "- Participants must carry their school/college ID cards",
+      "- One mobile phone per team required"
+    ],
+    "poster": "/static/events/05.webp",
+    "accent": "#f59e0b"
+  },
+  "6": {
+    "name": "Science Symposium - The Science Fest",
+    "slug": "science-symposium",
+    "category": "science",
+    "description": "The Science Symposium is a platform that encourages young innovators to explore scientific ideas, present creative solutions, and inspire meaningful discussions. Participants showcase their research, models, and innovations while addressing real-world challenges through scientific thinking, creativity, and practical application.",
+    "team_size": "2-4 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Innovation for the Future",
+        "detail": "Participants present groundbreaking ideas, technologies, or research that have the potential to solve current challenges and improve the future. Projects may focus on fields such as artificial intelligence, healthcare, robotics, smart cities, space technology, sustainable development, or any innovation that positively impacts society."
+      },
+      {
+        "title": "Renewable Energy",
+        "detail": "Participants showcase innovative solutions that promote clean, sustainable, and environmentally friendly sources of energy. Projects may explore solar, wind, hydro, biomass, geothermal energy, energy conservation, or emerging technologies that contribute to a greener and more sustainable future"
+      }
+    ],
+    "prerequisites": [
+      "Projects must align with one of the official symposium themes.",
+      "Participants may present a working model, prototype, and a  demonstration.",
+      "Basic understanding of the chosen scientific concept is recommended."
+    ],
+    "poster": "/static/events/06.webp",
+    "accent": "#3b82f6"
+  },
+  "7": {
+    "name": "The Odyssey",
+    "slug": "the-odyssey",
+    "category": "creative",
+    "description": "Have you heard of Christopher Nolan's \"The Odyssey\"? Do you want to live the legend?\n\nAssemble your crew and embark on The Odyssey, where you'll retrace the epic journey of Odysseus. A world full of curious encounters and just the right amount of chaos. Solve ancient riddles, survive impossible trials, and navigate the unpredictable seas on your quest home. Every challenge demands wit, teamwork, and courage - just as it did for the legendary Greek hero.",
+    "team_size": "6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Explanation of rules, scoring system, and gameplay",
+        "detail": ""
+      },
+      {
+        "title": "Team Distribution",
+        "detail": ""
+      },
+      {
+        "title": "PHASE 1",
+        "detail": "Round 1: Series of decryption challenges Round 2: Communication Relay"
+      },
+      {
+        "title": "PHASE 2 (Final Round)",
+        "detail": ""
+      },
+      {
+        "title": "Closing Tally: Winner Announcement",
+        "detail": ""
+      }
+    ],
+    "prerequisites": [
+      "- Participants must be willing to actively engage in interactive challenges, team activities, and event-based tasks.",
+      "- Mobile phones and other personal electronic devices will not be permitted during the event."
+    ],
+    "poster": "/static/events/07.webp",
+    "accent": "#a855f7"
+  },
+  "8": {
+    "name": "Frame And Fortune",
+    "slug": "frame-and-fortune",
+    "category": "creative",
+    "description": "Frame & Fortune brings stories to life! Test your cinema and literature knowledge, then take the stage to recreate iconic scenes through performance. Your moment begins here!",
+    "team_size": "3-5 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Rush Hour",
+        "detail": "Take on rapid-fire questions, movie clips, soundtracks, and literary trivia to secure your spot in the finals."
+      },
+      {
+        "title": "Improv",
+        "detail": "Draw a surprise prompt and recreate iconic movies or play scenes with your team's creativity and acting skills.\""
+      }
+    ],
+    "prerequisites": [
+      "One laptop / phone per team is required."
+    ],
+    "poster": "/static/events/08.webp",
+    "accent": "#a855f7"
+  },
+  "9": {
+    "name": "Whodunnit: A Murder Mystery",
+    "slug": "whodunnit",
+    "category": "science",
+    "description": "A crime has been committed... and every clue matters. Search the scene, question the suspects, crack the evidence, and expose the criminal before anyone else. Do you have what it takes to become the ultimate detective?",
+    "team_size": "4-5 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Sherlock",
+        "detail": "Investigate the crime scene, connect the clues, and narrow down your suspects."
+      },
+      {
+        "title": "Poirot",
+        "detail": "Use forensic techniques, hidden evidence, and logical deduction to solve the mystery once and for all."
+      }
+    ],
+    "prerequisites": [
+      "- One phone per team is mandatory."
+    ],
+    "poster": "/static/events/09.webp",
+    "accent": "#3b82f6"
+  },
+  "10": {
+    "name": "Studio Stories",
+    "slug": "studio-stories",
+    "category": "creative",
+    "description": "Every great story deserves to be told, and this is your canvas. Studio Stories challenges your team to paint an original story across three connected artworks, then bring it to life by building a real prop from scratch. Pure creativity, no limits.",
+    "team_size": "3-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1 - Paint Your Story",
+        "detail": "You'll get a quick introduction to different art forms before diving into the challenge. Each team member creates one painting, and together, all three paintings must tell a single connected story, built around a theme of your choosing. The most original and well-told stories move forward."
+      },
+      {
+        "title": "Round 2 - Build the Prop",
+        "detail": "Selected teams are given waste materials and challenged to design and build a prop inspired by the story they created in the first round. The best prop designs are chosen as winners."
+      }
+    ],
+    "prerequisites": [
+      "- Basic creativity, teamwork, and design skills",
+      "- Participants must carry personal stationery (paintbrushes, pencils, erasers, rulers, etc.)",
+      "- All major art and materials required for the rounds will be provided",
+      "- Participants must adhere to the event timings and instructions given by coordinators"
+    ],
+    "poster": "/static/events/10.webp",
+    "accent": "#a855f7"
+  },
+  "11": {
+    "name": "Bid2Build",
+    "slug": "bid2build",
+    "category": "tech",
+    "description": "Ever dreamed of becoming the next Elon Musk, Steve Jobs, or Mark Zuckerberg? BID2BUILD is your chance to think big, build bold, and turn crazy ideas into the next big thing. Team up, bid smart, and outplay the competition. Do you have what it takes to build the future?",
+    "team_size": "3-4 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Market Intelligence",
+        "detail": "Think fast. Play smart. Take on rapid-fire startup quizzes and business challenges to prove your entrepreneurial instincts."
+      },
+      {
+        "title": "Build Mode",
+        "detail": "Bid. Build. Innovate. Compete for valuable resources, tackle real-world problems, and turn your ideas into a winning startup."
+      },
+      {
+        "title": "Investor Showcase",
+        "detail": "Pitch where innovation happens. Take the stage at our Centre of Innovation, present your startup to leading founders, entrepreneurs, and industry experts, and get the chance to impress our club community and startup ecosystem."
+      }
+    ],
+    "prerequisites": [
+      "Team Size: 4 members",
+      "Atleast one laptop per team is required",
+      "Fully charged devices recommended throughout the event"
+    ],
+    "poster": "/static/events/11.webp",
+    "accent": "#22d3ee"
+  },
+  "12": {
+    "name": "Survival on Technotron",
+    "slug": "survival-on-technotron",
+    "category": "science",
+    "description": "Survival on Technotron is an immersive robotics event where teams tackle missions, explore the world of technology, earn resources, and build their own robot prototype. Blending creativity, innovation, and problem-solving, it delivers an exciting hands-on experience that captures the spirit of a real hackathon.",
+    "team_size": "5-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1: Power Core Protocol",
+        "detail": "Every machine begins with power. Build and troubleshoot circuits to complete hardware challenges in limited time."
+      },
+      {
+        "title": "Round 2: Robotics Frontier",
+        "detail": "Explore the world of robotics through interactive challenges while earning resources; and gather the knowledge you'll need for the final round."
+      },
+      {
+        "title": "Round 3: Genesis of the Machines",
+        "detail": "Bring your ideas to life by designing and building a functional robot prototype."
+      }
+    ],
+    "prerequisites": [
+      "No prior technical expertise required"
+    ],
+    "poster": "/static/events/12.webp",
+    "accent": "#3b82f6"
+  },
+  "13": {
+    "name": "ARCADE.in",
+    "slug": "arcadein",
+    "category": "fun",
+    "description": "The ultimate esports and pop-culture arena. Clash in Valorant, COD Mobile, BGMI or Stumble Guys, and prove your skills in anime and arcade mini-challenges.",
+    "team_size": "1 Member",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Participant Registration & Briefing",
+        "detail": ""
+      },
+      {
+        "title": "Esports Tournament Brackets Begin (Valorant, COD Mobile, BGMI, Stumble Guys)",
+        "detail": ""
+      },
+      {
+        "title": "Eliminated players rotate into side events and physical arcade games",
+        "detail": ""
+      },
+      {
+        "title": "Bracket Reset & Advanced Esports Rounds",
+        "detail": ""
+      },
+      {
+        "title": "Semi-finals and Finals for all major events",
+        "detail": ""
+      },
+      {
+        "title": "Score Compilation & Leaderboard Display",
+        "detail": ""
+      },
+      {
+        "title": "Winner Announcement & Prize Distribution",
+        "detail": ""
+      }
+    ],
+    "prerequisites": [
+      "- Each individual must register for one of the eSports games: Valorant, Stumble Guys, COD Mobile, BGMI, during registrations.",
+      "- Mobile required for COD Mobile and BGMI. Laptop required for Valorant. Stumble Guys can be played on either mobile or laptop.",
+      "- Participants must have pre-made and signed-in Riot/Activision accounts, and must have all games downloaded beforehand.",
+      "- Basic familiarity with esports/anime recommended.",
+      "- No unfair means (cheating, hacking, use of unauthorized third-party software, etc.) will be tolerated."
+    ],
+    "poster": "/static/events/13.webp",
+    "accent": "#f472b6"
+  },
+  "14": {
+    "name": "Episodes: Escape",
+    "slug": "episodes-escape",
+    "category": "science",
+    "description": "A multi-level escape room where teams solve riddles, crack science puzzles, and uncover hidden clues. Follow a haunting psychological storyline and complete timed challenges to break free before the clock runs out.",
+    "team_size": "6-7 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Registration and briefing",
+        "detail": ""
+      },
+      {
+        "title": "Phase 1 - Riddle Rooms",
+        "detail": ""
+      },
+      {
+        "title": "Phase 2 - 3 levels of escape rooms, with eliminations between each level:",
+        "detail": ""
+      },
+      {
+        "title": "Score calculation and winner announcement",
+        "detail": ""
+      }
+    ],
+    "prerequisites": [
+      "No prior escape room experience required"
+    ],
+    "poster": "/static/events/14.webp",
+    "accent": "#3b82f6"
+  },
+  "15": {
+    "name": "Food Wars",
+    "slug": "food-wars",
+    "category": "creative",
+    "description": "Food Wars challenges your team to plate, pair, and present dishes without a single fire in sight - guided first by a professional chef, tested next in a head-to-head cooking showdown, then quizzed on everything food. Cook smart, plate sharp, win big.",
+    "team_size": "3-4 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1 - Chef's Demo",
+        "detail": "A professional chef takes the stage for a live demo, walking you through clever no-fire recipes and techniques you'll need for the round ahead."
+      },
+      {
+        "title": "Round 2 - Cooking Without Fire",
+        "detail": "Your team gets to work, preparing dishes using only the ingredients and tools provided, without any fire or heating equipment. Judges score you on creativity, taste, presentation, and how well you handle your ingredients and time. Only a fraction of teams make it through to the final round."
+      },
+      {
+        "title": "Round 3 - The Food Quiz",
+        "detail": "The remaining teams face off in a quiz covering everything from the day's cooking session to cuisines from around the world. The highest scorers are crowned the top three winners.\""
+      }
+    ],
+    "prerequisites": [
+      "Open to only participants from Bengaluru.",
+      "Students need to bring their own material.",
+      "One mobile phone per team is required."
+    ],
+    "poster": "/static/events/15.webp",
+    "accent": "#a855f7"
+  },
+  "16": {
+    "name": "Media Mayhem",
+    "slug": "media-mayhem",
+    "category": "creative",
+    "description": "Media Mayhem puts you in the newsroom hot seat - writing headlines, breaking news and defending your story in front of a panel that won't go easy on you. Think fast, report faster, and prove you've got what it takes to make the front page.",
+    "team_size": "3-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1 - Article Writing",
+        "detail": "Your team learns the basics of writing a strong news article and creates headlines across different beats, focusing on accuracy, structure, and creativity. The strongest articles move forward."
+      },
+      {
+        "title": "Round 2 - Video Reporting",
+        "detail": "Your team produces a news report video on the same topic, but partway through, a surprise twist forces you to adapt your story on the spot. The most compelling reports move on."
+      },
+      {
+        "title": "Round 3 - Panel Discussion",
+        "detail": "Finalists defend their work in front of a panel of judges, answering tough questions and proving they know their story inside out. The top teams are announced as winners."
+      }
+    ],
+    "prerequisites": [
+      "Each participant must bring their own phones."
+    ],
+    "poster": "/static/events/16.webp",
+    "accent": "#a855f7"
+  },
+  "17": {
+    "name": "Legal Quest",
+    "slug": "legal-quest",
+    "category": "creative",
+    "description": "The Legal Quest takes you through a single connected story from start to finish - you'll spot the legal problem, build your case around it, and finally argue it out in front of real judges. No boring definitions to memorize, just real courtroom-style thinking.",
+    "team_size": "3-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Round 1 - Spot the Issue",
+        "detail": "You'll take on a quiz that mixes general knowledge with scenario-based questions tied to the event's central story. The strongest scorers move ahead."
+      },
+      {
+        "title": "Round 2 - Build Your Case",
+        "detail": "Your team is given a real-world topic and must argue either for or against it, drafting your own law around your stance. You'll then present your case to a panel of judges, who question you on how well you understand and defend your position. The most convincing teams move forward."
+      },
+      {
+        "title": "Round 3: Devil's Advocate (Arguing against your own stance)",
+        "detail": "In the final round, you'll be asked to flip your stance completely and argue against the very position you defended earlier. Paired against a team with the opposite view, you'll go head-to-head in front of the judges, thinking on your feet to make the strongest case possible."
+      }
+    ],
+    "prerequisites": [
+      "Participants should have a basic understanding of legal concepts and current affairs.",
+      "No prior legal education is required.",
+      "One mobile phone per team is required.",
+      "All materials will be provided on the day of the event."
+    ],
+    "poster": "/static/events/17.webp",
+    "accent": "#a855f7"
+  },
+  "18": {
+    "name": "Sportify",
+    "slug": "sportify",
+    "category": "fun",
+    "description": "A competitive multi-sport event featuring dodgeball and trio badminton, where teams compete through a structured tournament format that promotes teamwork, strategy, sportsmanship and athletic excellence.",
+    "team_size": "3-6 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Trio Badminton:",
+        "detail": "Tournament format: Knockout basis. Points are continuous throughout all three stages and do not reset between stages. During the Singles and Mixed Doubles stages, standard Badminton World Federation (BWF) service rules will apply."
+      },
+      {
+        "title": "Stage",
+        "detail": "1 (0 - 7 Points): Boys Singles (1 vs 1) 2 (7 - 14 Points): Mixed Doubles (2 vs 2 - girl participation is compulsory) 3 (14 - 21 Points): Trio Badminton (3 vs 3)"
+      },
+      {
+        "title": "Dodgeball: Tournament format: Knockout basis.",
+        "detail": ""
+      },
+      {
+        "title": "Matches will be played following the Kaizen Dodgeball rules.",
+        "detail": "Period 1: 3 Minutes of Play Period 2: 2 Minutes of Play Period 3: 3 Minutes of Play"
+      }
+    ],
+    "prerequisites": [
+      "Non-marking shoes and rackets for badminton."
+    ],
+    "poster": "/static/events/18.webp",
+    "accent": "#f472b6"
+  },
+  "19": {
+    "name": "Dark Web Rises",
+    "slug": "dark-web-rises",
+    "category": "tech",
+    "description": "The internet has secrets... are you ready to uncover them? Decode hidden clues, outsmart AI, crack cyber puzzles, and race against time in this thrilling digital adventure. Only the smartest hackers (ethical, of course!) will survive",
+    "team_size": "4 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Lost in Translation",
+        "detail": "Challenge AI by writing clever prompts, interpreting bizarre AI-generated images, and staying one step ahead."
+      },
+      {
+        "title": "Dark Web Rises",
+        "detail": "Hack your way through cybersecurity puzzles, hidden codes, and digital mysteries to claim victory.\""
+      }
+    ],
+    "prerequisites": [
+      "1 laptop per team for backup"
+    ],
+    "poster": "/static/events/19.webp",
+    "accent": "#22d3ee"
+  },
+  "20": {
+    "name": "Cipher Atlas",
+    "slug": "cipher-atlas",
+    "category": "creative",
+    "description": "Love maps, flags, travel, or random facts? Put your geography skills to the ultimate test! Race across the globe, decode languages, and conquer exciting challenges to prove you're the world's greatest explorer.",
+    "team_size": "2 Members",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Meridians",
+        "detail": "Guess real-world locations from visual clues in a GeoGuessr-style challenge."
+      },
+      {
+        "title": "Buzzer Blitz",
+        "detail": "Compete in an action-packed quiz covering geography, history, cultures, and world trivia."
+      },
+      {
+        "title": "WordPlay",
+        "detail": "Identify languages from scripts and audio, then locate their countries on the ma\""
+      }
+    ],
+    "prerequisites": [
+      "One Laptop/Phone per team is mandatory"
+    ],
+    "poster": "/static/events/20.webp",
+    "accent": "#a855f7"
+  },
+  "21": {
+    "name": "Hidden in the Ranks",
+    "slug": "hidden-in-the-ranks",
+    "category": "fun",
+    "description": "A massive campus wide detective game of deception inspired from \"among us\". Identify the Spies and Assassins before they eliminate your crew. Trust no one, observe everything, and survive till the end.",
+    "team_size": "1 Member",
+    "venue": "to be decided",
+    "flow": [
+      {
+        "title": "Pre-Game: Roles handed out secretly, players head to their assigned districts",
+        "detail": "Round 1: Intel Hunt (Phase A) :Solve puzzles, spot suspicious behaviour, place/dodge stickers Round 2: District Trial (Phase B): Discuss, accuse, and vote someone out Rounds 2 & 3 :Same structure repeats with higher stakes each round"
+      },
+      {
+        "title": "Final Tally & Reveal: Scores counted, all roles revealed, winners announce",
+        "detail": ""
+      }
+    ],
+    "prerequisites": [
+      "No prior experience needed.",
+      "Participants must get their mobile phones"
+    ],
+    "poster": "/static/events/21.webp",
+    "accent": "#f472b6"
+  }
+}
