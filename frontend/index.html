@@ -2,313 +2,936 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TAMS Leaderboards</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060a" />
+  <title>TAMS 2026 - Live Leaderboard</title>
+  <link rel="icon" href="/static/assets/tams-2026.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #000;
-      --surface: #0b0b0b;
-      --surface2: #0f0f0f;
-      --border: #232323;
-      --text: #fff;
-      --text-muted: #a3a3a3;
-      --green: #22c55e;
-      --red: #ef4444;
-      --radius: 12px;
+      --bg: #05060a;
+      --panel: rgba(14, 16, 26, 0.72);
+      --panel-solid: #0e101a;
+      --surface: rgba(22, 25, 42, 0.55);
+      --surface-hover: rgba(32, 36, 60, 0.65);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f6fb;
+      --muted: #8c93a8;
+      --muted2: #585e73;
+      --accent: #3b82f6;
+      --gold: #ffd76a;
+      --silver: #c9d1e0;
+      --bronze: #e8b27c;
+      --green: #34d399;
+      --red: #f87171;
+      --radius: 16px;
+      --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
+
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
       font-family: 'Inter', sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       -webkit-font-smoothing: antialiased;
       text-rendering: geometricPrecision;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
     }
 
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+    .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 10%, black 40%, transparent 85%);
+    }
+
+    .bg-aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    .bg-aurora.a1 {
+      width: 520px;
+      height: 520px;
+      left: 50%;
+      top: -120px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, color-mix(in oklab, var(--accent) 70%, transparent) 0%, transparent 70%);
+    }
+    .bg-aurora.a2 {
+      width: 420px;
+      height: 420px;
+      right: -80px;
+      top: 30%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, transparent 70%);
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .bg-aurora.a3 {
+      width: 360px;
+      height: 360px;
+      left: -60px;
+      top: 60%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      animation: drift 22s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes drift {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.1); }
+    }
+
+    .bg-noise {
+      position: absolute;
+      inset: 0;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(5, 6, 10, 0.7) 100%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      padding: calc(14px + var(--safe-top)) 18px 12px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
     }
 
-    .logo {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      height: 42px;
+      width: auto;
+      aspect-ratio: 128 / 56;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5));
+      flex-shrink: 0;
+    }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 700;
       font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.5px;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
-      color: var(--text-muted);
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 8px; height: 8px;
       border-radius: 50%;
       background: var(--red);
-      transition: background 0.3s;
+      box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.12);
+      flex-shrink: 0;
     }
-    .dot.connected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot.connected { background: var(--green); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.14), 0 0 10px rgba(52, 211, 153, 0.6); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-    .tabs-wrapper {
-      background: var(--surface);
+    .tabs-scroll {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      width: 100%;
+      background: rgba(5, 6, 10, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 0 24px;
       overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
       scrollbar-width: none;
+      -ms-overflow-style: none;
+      user-select: none;
+      cursor: grab;
+      touch-action: pan-x;
     }
-    .tabs-wrapper::-webkit-scrollbar { display: none; }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+    .tabs-scroll.dragging { cursor: grabbing; }
 
     .tabs {
-      display: flex;
-      gap: 4px;
-      min-width: max-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      min-width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
     }
 
     .tab {
-      padding: 12px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: all 0.2s;
+      font-weight: 600;
       white-space: nowrap;
-      user-select: none;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
     }
-    .tab:hover { color: var(--text); }
+    .tab:hover {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    .tab:active { transform: scale(0.97); }
     .tab.active {
       color: var(--text);
-      border-bottom-color: rgba(255,255,255,0.65);
+      background: var(--surface);
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .tab-tick {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
     }
 
     main {
       flex: 1;
-      padding: 24px;
+      width: 100%;
       max-width: 860px;
-      width: 100%;
       margin: 0 auto;
-    }
-
-    .room-header {
+      padding: 18px 18px 24px;
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 20px;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .room-title {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-
-    .entry-count {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .hero {
+      position: relative;
       border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(22, 25, 42, 0.6) 0%, rgba(10, 12, 20, 0.7) 100%);
+      backdrop-filter: blur(12px);
+      padding: 20px 22px;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 10% 10%, color-mix(in oklab, var(--accent) 25%, transparent) 0%, transparent 60%);
     }
-
-    thead th {
-      background: var(--surface2);
-      padding: 12px 16px;
-      text-align: left;
+    .hero-copy { position: relative; z-index: 1; min-width: 0; flex: 1; }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3.2vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+    .hero-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.45;
+      max-width: 520px;
+      overflow-wrap: anywhere;
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    tbody tr {
-      border-top: 1px solid var(--border);
-      transition: background 0.15s;
-    }
-    tbody tr:hover { background: var(--surface2); }
-
-    tbody td {
-      padding: 14px 16px;
-      font-size: 14px;
-    }
-
-    .rank {
-      font-weight: 700;
-      width: 52px;
-      color: var(--text-muted);
-    }
-    .rank-1 { color: var(--text); }
-    .rank-2 { color: rgba(255,255,255,0.88); }
-    .rank-3 { color: rgba(255,255,255,0.78); }
-
-    .username { font-weight: 500; }
-
-    .score {
-      text-align: right;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      font-size: 15px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
       color: var(--text);
     }
+    .chip b { color: var(--muted); font-weight: 600; text-transform: lowercase; }
 
-    .empty {
-      padding: 60px 20px;
+    .hero-poster {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      width: clamp(74px, 14vw, 110px);
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: #000;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .hero-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .poster-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 30%, #000), #080910);
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .hero-poster img.hidden, .poster-fallback.hidden { display: none !important; }
+
+    .board-wrap {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .board {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.18s;
+      will-change: transform;
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: rgba(255, 255, 255, 0.025); }
+
+    .place {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--muted2);
+      font-variant-numeric: tabular-nums;
       text-align: center;
-      color: var(--text-muted);
-      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to   { opacity: 1; transform: translateY(0); }
+    .name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      min-width: 0;
     }
-    tbody tr { animation: fadeIn 0.2s ease both; }
+
+    .score {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-align: right;
+      padding-left: 8px;
+    }
+
+    .row.rank-1 { background: linear-gradient(90deg, rgba(255, 215, 106, 0.08) 0%, transparent 60%); }
+    .row.rank-1 .place {
+      color: #1a1403;
+      background: linear-gradient(135deg, #ffe082, #ffb300);
+      border-color: #ffd76a;
+      box-shadow: 0 0 16px rgba(255, 215, 106, 0.45);
+      font-weight: 900;
+    }
+    .row.rank-1 .name { font-weight: 700; }
+    .row.rank-1 .score { color: var(--gold); }
+
+    .row.rank-2 { background: linear-gradient(90deg, rgba(201, 209, 224, 0.05) 0%, transparent 60%); }
+    .row.rank-2 .place {
+      color: #0b0f17;
+      background: linear-gradient(135deg, #f0f4fc, #b4bece);
+      border-color: #dce3f0;
+      box-shadow: 0 0 12px rgba(201, 209, 224, 0.35);
+      font-weight: 900;
+    }
+    .row.rank-2 .score { color: var(--silver); }
+
+    .row.rank-3 { background: linear-gradient(90deg, rgba(232, 178, 124, 0.05) 0%, transparent 60%); }
+    .row.rank-3 .place {
+      color: #1a0f05;
+      background: linear-gradient(135deg, #f8caa0, #c87a38);
+      border-color: #e8b27c;
+      box-shadow: 0 0 12px rgba(232, 178, 124, 0.35);
+      font-weight: 900;
+    }
+    .row.rank-3 .score { color: var(--bronze); }
+
+    .score.flash {
+      animation: scoreFlash 0.9s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+    @keyframes scoreFlash {
+      0%   { color: #fff; text-shadow: 0 0 14px var(--accent); transform: scale(1.15); }
+      100% { color: inherit; text-shadow: none; transform: scale(1); }
+    }
+
+    .board-empty {
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+    .board-empty.show { display: block; }
+
+    footer {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 6px 18px calc(20px + var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .foot-brand {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .foot-logo {
+      display: block;
+      width: auto;
+      object-fit: contain;
+      opacity: 0.92;
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4));
+      max-width: min(46vw, 260px);
+    }
+    .foot-logo.tams { height: 44px; }
+    .foot-logo.break { height: 44px; }
+    @media (max-width: 520px) {
+      footer { padding-left: 16px; padding-right: 16px; gap: 14px; }
+      .foot-logo.tams { height: 34px; max-width: 38vw; }
+      .foot-logo.break { height: 34px; max-width: 38vw; }
+    }
+
+    @media (min-width: 768px) {
+      .row { padding: 17px 20px; }
+      .name { font-size: 17px; }
+      .brand-mark { height: 48px; }
+      .brand-name { font-size: 22px; }
+    }
+    @media (max-width: 520px) {
+      .bg-aurora { filter: blur(46px); }
+      .bg-aurora.a2 { display: none; }
+      .hero { padding: 16px; gap: 14px; }
+      .row { padding: 12px 14px; grid-template-columns: 36px 1fr auto; gap: 10px; }
+      .place { width: 28px; height: 28px; font-size: 13px; }
+      .name { font-size: 14px; }
+      .score { font-size: 16px; }
+      .topbar { padding-left: 14px; padding-right: 14px; }
+      main { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-aurora, .dot.connected { animation: none; }
+      .row { transition: none !important; }
+      .score.flash { animation: none !important; }
+    }
   </style>
 </head>
 <body>
-
-<header>
-  <div class="logo">TAMS Leaderboard</div>
-  <div class="status">
-    <div class="dot" id="dot"></div>
-    <span id="status-text">Connecting...</span>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-aurora a1"></div>
+    <div class="bg-aurora a2"></div>
+    <div class="bg-aurora a3"></div>
+    <div class="bg-noise"></div>
+    <div class="bg-vignette"></div>
   </div>
-</header>
 
-<div class="tabs-wrapper">
-  <div class="tabs" id="tabs"></div>
-</div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
+        <div class="brand-text">
+          <div class="brand-name">TAMS 2026</div>
+          <div class="brand-sub">Live Leaderboard</div>
+        </div>
+      </div>
+      <div class="status">
+        <span class="dot" id="dot"></span>
+        <span id="status-text">Connecting…</span>
+      </div>
+    </header>
 
-<main>
-  <div class="room-header">
-    <div class="room-title" id="room-title">Event 1</div>
-    <div class="entry-count" id="entry-count">0 participants</div>
+    <nav class="tabs-scroll" aria-label="Events" tabindex="0">
+      <div class="tabs" id="tabs"></div>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="room-title">Event 1</h1>
+          <p class="hero-sub" id="room-sub">Competition Event 1</p>
+          <div class="hero-meta">
+            <span class="chip" id="entry-count">0 <b>teams</b></span>
+            <span class="chip" id="team-chip" hidden></span>
+          </div>
+        </div>
+        <div class="hero-poster" id="hero-poster">
+          <img class="poster-img" id="poster-img" alt="" loading="lazy" />
+          <div class="poster-fallback" id="poster-fallback"><span class="poster-fallback-letter" id="poster-letter"></span></div>
+        </div>
+      </section>
+
+      <section class="board-wrap" id="board-wrap">
+        <ol class="board" id="board"></ol>
+        <div class="board-empty" id="board-empty">No scores yet.<br />Be the first team on the board.</div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="foot-brand">
+        <img class="foot-logo tams" src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
+      </div>
+      <div class="foot-brand">
+        <img class="foot-logo break" src="/static/assets/break.png" alt="TAMS Break" />
+      </div>
+    </footer>
   </div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Participant</th>
-          <th style="text-align:right">Score</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-  </div>
-</main>
 
-<script>
-  const ROOMS = Array.from({ length: 10 }, (_, i) => ({ id: String(i + 1), label: `Event ${i + 1}` }));
+  <script>
+    (function () {
+      "use strict";
 
-  let currentRoom = "1";
-  let ws = null;
-  let reconnectTimer = null;
+      var ROOMS = [];
+      var metaMap = {};
+      var roomData = {};
+      var currentRoom = "1";
+      var ws = null;
+      var reconnectTimer = null;
+      var prevRows = {};
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const tabsEl = document.getElementById("tabs");
-  const tbody = document.getElementById("tbody");
-  const dot = document.getElementById("dot");
-  const statusText = document.getElementById("status-text");
-  const roomTitle = document.getElementById("room-title");
-  const entryCount = document.getElementById("entry-count");
+      var board = document.getElementById("board");
+      var boardEmpty = document.getElementById("board-empty");
+      var tabsEl = document.getElementById("tabs");
+      var tabsScroll = document.querySelector(".tabs-scroll");
+      var dot = document.getElementById("dot");
+      var statusText = document.getElementById("status-text");
+      var roomTitle = document.getElementById("room-title");
+      var roomSub = document.getElementById("room-sub");
+      var entryCount = document.getElementById("entry-count");
+      var posterImg = document.getElementById("poster-img");
+      var posterFallback = document.getElementById("poster-fallback");
+      var posterLetter = document.getElementById("poster-letter");
+      var teamChip = document.getElementById("team-chip");
 
-  ROOMS.forEach(room => {
-    const tab = document.createElement("div");
-    tab.className = "tab" + (room.id === currentRoom ? " active" : "");
-    tab.textContent = room.label;
-    tab.dataset.room = room.id;
-    tab.addEventListener("click", () => switchRoom(room.id));
-    tabsEl.appendChild(tab);
-  });
+      var dragState = { down: false, x: 0, scroll: 0, dist: 0, suppress: false };
 
-  function switchRoom(roomId) {
-    if (roomId === currentRoom && ws && ws.readyState === WebSocket.OPEN) return;
-    currentRoom = roomId;
-    document.querySelectorAll(".tab").forEach(t => {
-      t.classList.toggle("active", t.dataset.room === roomId);
-    });
-    const room = ROOMS.find(r => r.id === roomId);
-    roomTitle.textContent = room ? room.label : roomId;
-    renderRows([]);
-    connect();
-  }
+      function isScrollable() {
+        return tabsScroll.scrollWidth > tabsScroll.clientWidth + 2;
+      }
 
-  function setStatus(connected, label) {
-    dot.className = "dot" + (connected ? " connected" : "");
-    statusText.textContent = label;
-  }
+      tabsScroll.addEventListener("wheel", function (e) {
+        if (!isScrollable()) return;
+        e.preventDefault();
+        tabsScroll.scrollLeft += e.deltaX + e.deltaY;
+      }, { passive: false });
 
-  function renderRows(data) {
-    entryCount.textContent = `${data.length} participant${data.length !== 1 ? "s" : ""}`;
-    if (!data.length) {
-      tbody.innerHTML = `<tr><td colspan="3" class="empty">No scores yet.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = data.map((entry, i) => {
-      const rank = i + 1;
-      const rankClass = rank <= 3 ? ` rank-${rank}` : "";
-      return `<tr>
-        <td class="rank${rankClass}">${rank}</td>
-        <td class="username">${escHtml(entry.username)}</td>
-        <td class="score">${entry.score.toLocaleString()}</td>
-      </tr>`;
-    }).join("");
-  }
+      tabsScroll.addEventListener("pointerdown", function (e) {
+        if (e.pointerType !== "mouse") return;
+        dragState.down = true;
+        dragState.x = e.clientX;
+        dragState.scroll = tabsScroll.scrollLeft;
+        dragState.dist = 0;
+        dragState.suppress = false;
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
+      });
 
-  function escHtml(s) {
-    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
+      function onPointerMove(e) {
+        if (!dragState.down) return;
+        var dx = e.clientX - dragState.x;
+        dragState.dist = Math.max(dragState.dist, Math.abs(dx));
+        if (dragState.dist > 6) {
+          dragState.suppress = true;
+          tabsScroll.classList.add("dragging");
+        }
+        tabsScroll.scrollLeft = dragState.scroll - dx;
+      }
 
-  function connect() {
-    if (ws) { ws.onclose = null; ws.close(); }
-    clearTimeout(reconnectTimer);
-    setStatus(false, "Connecting...");
-    const proto = location.protocol === "https:" ? "wss" : "ws";
-    ws = new WebSocket(`${proto}://${location.host}/ws/${currentRoom}`);
+      function onPointerUp() {
+        if (!dragState.down) return;
+        dragState.down = false;
+        tabsScroll.classList.remove("dragging");
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
+      }
 
-    ws.onopen = () => setStatus(true, "Live");
+      tabsScroll.addEventListener("keydown", function (e) {
+        var step = 200;
+        if (e.key === "ArrowRight") { e.preventDefault(); tabsScroll.scrollBy({ left: step, behavior: "smooth" }); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); tabsScroll.scrollBy({ left: -step, behavior: "smooth" }); }
+        else if (e.key === "End") { e.preventDefault(); tabsScroll.scrollTo({ left: tabsScroll.scrollWidth, behavior: "smooth" }); }
+        else if (e.key === "Home") { e.preventDefault(); tabsScroll.scrollTo({ left: 0, behavior: "smooth" }); }
+      });
 
-    ws.onmessage = e => {
-      try {
-        const msg = JSON.parse(e.data);
-        if (msg.type === "update") renderRows(msg.data);
-      } catch {}
-    };
+      function scrollActiveIntoView() {
+        var active = tabsEl.querySelector(".tab.active");
+        if (active && isScrollable()) active.scrollIntoView({ inline: "nearest", block: "nearest" });
+      }
 
-    ws.onclose = () => {
-      setStatus(false, "Reconnecting...");
-      reconnectTimer = setTimeout(connect, 2500);
-    };
+      window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (m) {
+        reducedMotion = m.matches;
+      });
 
-    ws.onerror = () => ws.close();
-  }
+      function escHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
 
-  connect();
-</script>
+      function setAccent(accent) {
+        document.documentElement.style.setProperty("--accent", accent || "#3b82f6");
+      }
+
+      async function loadEvents() {
+        var res = await fetch("/api/events");
+        var list = await res.json();
+        metaMap = {};
+        list.forEach(function (e) {
+          metaMap[String(e.id)] = e;
+        });
+        ROOMS = list.map(function (e) {
+          return { id: String(e.id), label: e.name };
+        });
+        ROOMS.forEach(function (room) {
+          var tab = document.createElement("button");
+          tab.type = "button";
+          tab.className = "tab" + (room.id === currentRoom ? " active" : "");
+          tab.setAttribute("role", "tab");
+          tab.dataset.room = room.id;
+          var span = document.createElement("span");
+          span.textContent = room.label;
+          tab.appendChild(span);
+          if (room.id === currentRoom) {
+            var tick = document.createElement("span");
+            tick.className = "tab-tick";
+            tick.textContent = "●";
+            tab.appendChild(tick);
+          }
+          tab.addEventListener("click", function () {
+            if (dragState.suppress) return;
+            switchRoom(room.id);
+          });
+          tabsEl.appendChild(tab);
+        });
+        applyMeta(currentRoom);
+        scrollActiveIntoView();
+        connect();
+      }
+
+      function applyMeta(roomId) {
+        var meta = metaMap[roomId];
+        roomTitle.textContent = meta ? meta.name : ("Event " + roomId);
+        roomSub.textContent = meta ? (meta.description || "") : ("Competition Event " + roomId);
+        document.title = (meta ? meta.name : ("Event " + roomId)) + " - TAMS 2026 Live Leaderboard";
+        if (meta && meta.accent) setAccent(meta.accent);
+        var letter = (meta && meta.name ? meta.name.trim().charAt(0) : roomId.charAt(0)).toUpperCase();
+        posterLetter.textContent = letter;
+        if (meta && meta.poster) {
+          posterImg.onload = function () {
+            posterImg.classList.remove("hidden");
+            posterFallback.classList.add("hidden");
+          };
+          posterImg.onerror = function () {
+            posterImg.classList.add("hidden");
+            posterFallback.classList.remove("hidden");
+          };
+          posterImg.src = meta.poster;
+        } else {
+          posterImg.classList.add("hidden");
+          posterImg.removeAttribute("src");
+          posterFallback.classList.remove("hidden");
+        }
+        if (meta && meta.team_size) {
+          teamChip.hidden = false;
+          teamChip.textContent = meta.team_size;
+        } else {
+          teamChip.hidden = true;
+        }
+      }
+
+      function switchRoom(roomId) {
+        if (roomId === currentRoom && ws && ws.readyState === WebSocket.OPEN) return;
+        currentRoom = roomId;
+        var tabs = tabsEl.querySelectorAll(".tab");
+        for (var i = 0; i < tabs.length; i++) {
+          var tab = tabs[i];
+          var isActive = tab.dataset.room === roomId;
+          tab.classList.toggle("active", isActive);
+          var tick = tab.querySelector(".tab-tick");
+          if (isActive && !tick) {
+            tick = document.createElement("span");
+            tick.className = "tab-tick";
+            tick.textContent = "●";
+            tab.appendChild(tick);
+          } else if (!isActive && tick) {
+            tick.remove();
+          }
+        }
+        applyMeta(roomId);
+        prevRows = {};
+        if (roomData[roomId]) renderRows(roomData[roomId]);
+        else renderRows([]);
+        scrollActiveIntoView();
+        connect();
+      }
+
+      function setStatus(connected, label) {
+        dot.classList.toggle("connected", !!connected);
+        statusText.textContent = label;
+      }
+
+      function renderRows(data) {
+        var entries = data || [];
+        roomData[currentRoom] = entries;
+        entryCount.innerHTML = entries.length + " <b>" + (entries.length === 1 ? "team" : "teams") + "</b>";
+
+        if (!entries.length) {
+          board.innerHTML = "";
+          boardEmpty.classList.add("show");
+          prevRows = {};
+          return;
+        }
+        boardEmpty.classList.remove("show");
+
+        var names = [];
+        var scoreMap = {};
+        entries.forEach(function (e, i) {
+          names.push(e.username);
+          scoreMap[e.username] = e.score;
+        });
+
+        var rowEls = {};
+        var domRows = board.querySelectorAll(".row");
+        for (var i = 0; i < domRows.length; i++) rowEls[domRows[i].dataset.user] = domRows[i];
+
+        var firstRects = {};
+        var moved = false;
+        var targets = names.map(function (n, idx) {
+          var row = rowEls[n];
+          if (!row) {
+            row = document.createElement("li");
+            row.className = "row";
+            row.dataset.user = n;
+            row.innerHTML = '<span class="place"></span><span class="name"></span><span class="score"></span>';
+            rowEls[n] = row;
+          }
+          return { row: row, name: n, idx: idx };
+        });
+
+        var currentDomOrder = Array.prototype.map.call(board.children, function (r) { return r; });
+        if (!reducedMotion && currentDomOrder.length > 1) {
+          currentDomOrder.forEach(function (r) { firstRects[r] = r.getBoundingClientRect().top; });
+        }
+
+        for (var j = 0; j < targets.length; j++) {
+          var t = targets[j];
+          var row = t.row;
+          var entry = entries[j];
+          var newRank = j + 1;
+
+          var placeEl = row.querySelector(".place");
+          var nameEl = row.querySelector(".name");
+          var scoreEl = row.querySelector(".score");
+
+          placeEl.textContent = newRank;
+          row.classList.toggle("rank-1", newRank === 1);
+          row.classList.toggle("rank-2", newRank === 2);
+          row.classList.toggle("rank-3", newRank === 3);
+
+          if (nameEl.textContent !== entry.username) nameEl.textContent = entry.username;
+
+          var oldScore = prevRows[entry.username];
+          var newText = Number(entry.score).toLocaleString();
+          if (oldScore !== undefined && oldScore !== entry.score) {
+            scoreEl.textContent = newText;
+            if (!reducedMotion) {
+              scoreEl.classList.remove("flash");
+              void scoreEl.offsetWidth;
+              scoreEl.classList.add("flash");
+            }
+          } else {
+            scoreEl.textContent = newText;
+          }
+
+          var anchor = targets[j - 1];
+          if (anchor) {
+            if (anchor.row.nextSibling !== row) { anchor.row.after(row); moved = true; }
+          } else {
+            if (board.firstChild !== row) { board.prepend(row); moved = true; }
+          }
+        }
+
+        var keep = {};
+        names.forEach(function (n) { keep[n] = true; });
+        var stale = board.querySelectorAll(".row");
+        for (var k = 0; k < stale.length; k++) {
+          if (!keep[stale[k].dataset.user]) stale[k].remove();
+        }
+
+        if (!reducedMotion && moved) {
+          board.getBoundingClientRect();
+          targets.forEach(function (t) {
+            var row = t.row;
+            var first = firstRects[row];
+            if (first === undefined) return;
+            var last = row.getBoundingClientRect().top;
+            var delta = first - last;
+            if (Math.abs(delta) > 1) {
+              row.style.transform = "translateY(" + delta + "px)";
+              requestAnimationFrame(function () {
+                row.style.transition = "transform 0.55s cubic-bezier(.22,.61,.36,1)";
+                row.style.transform = "translateY(0)";
+                row.addEventListener("transitionend", function handler(ev) {
+                  if (ev.target !== row) return;
+                  row.style.transition = "";
+                  row.style.transform = "";
+                  row.removeEventListener("transitionend", handler);
+                });
+              });
+            }
+          });
+        }
+
+        prevRows = scoreMap;
+      }
+
+      function connect() {
+        if (ws) { ws.onclose = null; ws.close(); }
+        clearTimeout(reconnectTimer);
+        setStatus(false, "Connecting…");
+        var proto = location.protocol === "https:" ? "wss" : "ws";
+        ws = new WebSocket(proto + "://" + location.host + "/ws/" + encodeURIComponent(currentRoom));
+
+        ws.onopen = function () { setStatus(true, "Live"); };
+
+        ws.onmessage = function (e) {
+          try {
+            var msg = JSON.parse(e.data);
+            if (msg.type === "update") renderRows(msg.data);
+          } catch (err) {}
+        };
+
+        ws.onclose = function () {
+          setStatus(false, "Reconnecting…");
+          reconnectTimer = setTimeout(connect, 2500);
+        };
+
+        ws.onerror = function () { ws.close(); };
+      }
+
+      loadEvents().catch(function () { setStatus(false, "Unable to load events"); });
+    })();
+  </script>
 </body>
 </html>

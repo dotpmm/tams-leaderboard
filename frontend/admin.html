@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>TAMS Admin Dashboard</title>
+  <link rel="icon" href="/static/assets/tams-2026.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *:before, *:after { box-sizing: border-box; }
+    body { margin: 0; background: #000; color: #fff; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    header {
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px;
+      border-bottom: 1px solid #232323;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #0b0b0b;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    h1 { font-size: 16px; margin: 0; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid #232323;
+      border-radius: 12px;
+      background: #000;
+      width: 100%;
+      max-width: 420px;
+      margin-left: auto;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: #a3a3a3;
+      font: 600 13px Inter;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .tab-btn.active { background: #fff; color: #000; border-color: #fff; }
+    @media (max-width: 480px) {
+      .nav-tabs { max-width: none; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    }
+
+    main { max-width: 1200px; margin: auto; padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .tab-content { display: none; }
+    .tab-content.active { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .tab-content.active { grid-template-columns: 1fr; } }
+
+    section { border: 1px solid #232323; border-radius: 14px; background: #0b0b0b; overflow: hidden; margin-bottom: 16px; }
+    .head {
+      padding: 13px 16px;
+      border-bottom: 1px solid #232323;
+      font-size: 12px;
+      color: #a3a3a3;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .body { padding: 16px; }
+
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 6px; color: #a3a3a3; font-size: 12px; font-weight: 600; }
+    input, select, textarea {
+      padding: 12px 12px;
+      border: 1px solid #232323;
+      border-radius: 10px;
+      background: #000;
+      color: #fff;
+      font: inherit;
+      font-size: 16px;
+      width: 100%;
+      min-width: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #fff; outline-offset: 1px; }
+    textarea { min-height: 80px; }
+    button, a.btn {
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #232323;
+      border-radius: 10px;
+      background: #fff;
+      color: #000;
+      font: 700 13px Inter;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active { transform: scale(0.985); }
+    button:disabled { opacity: 0.55; cursor: default; }
+    button.btn-danger { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+    .muted { color: #a3a3a3; font-size: 13px; }
+    .notice { min-height: 18px; color: #86efac; font-size: 13px; }
+    .notice.err { color: #f87171; }
+
+    .metrics { display: flex; gap: 12px; flex-wrap: wrap; }
+    .metric {
+      flex: 1 1 45%;
+      min-width: 120px;
+      padding: 12px 14px;
+      border: 1px solid #232323;
+      border-radius: 12px;
+      background: #050505;
+    }
+    .metric b { display: block; font-size: 24px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .metric span { font-size: 11px; color: #a3a3a3; text-transform: uppercase; letter-spacing: .05em; }
+    @media (min-width: 861px) { .metric { flex: 1 1 22%; } }
+
+    .live-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #86efac; text-transform: none; letter-spacing: 0; font-weight: 600; }
+    .live-tag .ldot { width: 7px; height: 7px; border-radius: 50%; background: #86efac; box-shadow: 0 0 8px #86efac; animation: lPulse 2s ease-in-out infinite; }
+    @keyframes lPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #232323; text-align: left; font-size: 13px; vertical-align: middle; }
+    th { color: #a3a3a3; text-transform: uppercase; font-size: 11px; letter-spacing: .05em; }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .mod-status { font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 6px; }
+    .mod-status.active { color: #86efac; background: rgba(52, 211, 153, 0.12); }
+    .mod-status.suspended { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+
+    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions-cell .icon-action {
+      min-height: 40px;
+      width: 40px;
+      padding: 0;
+      border: 1px solid #232323;
+      border-radius: 10px;
+      background: #000;
+      color: #a3a3a3;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.15s;
+    }
+    .actions-cell .icon-action:hover, .actions-cell .icon-action:focus-visible { color: #fff; border-color: #404040; background: #111; }
+    .actions-cell .icon-action svg { width: 17px; height: 17px; }
+    .actions-cell .icon-action.on { color: #86efac; border-color: rgba(52, 211, 153, 0.35); }
+    .actions-cell .icon-action.on:hover { color: #f87171; border-color: #7f1d1d; background: rgba(248, 113, 113, 0.12); }
+    .actions-cell .icon-action.off { color: #f87171; border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.08); }
+    .actions-cell .icon-action.off:hover { color: #86efac; border-color: #14532d; background: rgba(52, 211, 153, 0.12); }
+
+    @media (max-width: 640px) {
+      .table-card thead { display: none; }
+      .table-card tbody, .table-card tr, .table-card td { display: block; width: 100%; }
+      .table-card tbody { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+      .table-card tr {
+        border: 1px solid #232323;
+        border-radius: 12px;
+        background: #050505;
+        padding: 8px 14px;
+      }
+      .table-card td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #1b1b1f;
+        font-size: 14px;
+      }
+      .table-card td:last-child { border-bottom: 0; }
+      .table-card td::before {
+        content: attr(data-label);
+        color: #a3a3a3;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        flex-shrink: 0;
+      }
+      .actions-cell { justify-content: flex-end; }
+      .actions-cell .icon-action { min-height: 44px; width: 44px; }
+    }
+
+    .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .board-card {
+      padding: 10px;
+      border: 1px solid #232323;
+      border-radius: 10px;
+      background: #000;
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 56px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .board-card.active { border-color: #fff; background: #171717; }
+    .board-card.all-selected { border-color: #3b82f6; background: rgba(59, 130, 246, 0.15); }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #a3a3a3; }
+    .status-dot.online { background: #86efac; box-shadow: 0 0 6px #86efac; }
+
+    .hidden { display: none !important; }
+    .checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 861px) { .checks { grid-template-columns: repeat(4, 1fr); } }
+    .checks label { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 500; }
+    .checks input {
+      width: auto;
+      min-height: 22px;
+      -webkit-appearance: checkbox;
+      appearance: auto;
+      accent-color: #FF6015;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-tag .ldot, .tab-btn, button { animation: none !important; }
+      button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TAMS Admin Panel</h1>
+    <nav class="nav-tabs" aria-label="Admin sections">
+      <button class="tab-btn active" id="tab-btn-mod" onclick="switchTab('mod')">Moderation &amp; Ops</button>
+      <button class="tab-btn" id="tab-btn-gb" onclick="switchTab('gb')">Gridboard Controls</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="tab-content active" id="tab-mod">
+      <div>
+        <section>
+          <div class="head">Create Moderator</div>
+          <div class="body">
+            <form id="form-create-mod">
+              <label>Username<input id="mod-username" required pattern="[A-Za-z0-9_.-]+"></label>
+              <label>Password<input id="mod-password" type="password" minlength="8" required></label>
+              <label>Assigned event<select id="mod-event"></select></label>
+              <button>Create Moderator</button>
+              <div class="notice" id="mod-notice" role="alert"></div>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section>
+          <div class="head">
+            <span>Live Connection Statistics</span>
+            <span class="live-tag"><span class="ldot"></span> Auto-updating <span id="stats-time"></span></span>
+          </div>
+          <div class="body metrics" id="metrics">Loading stats…</div>
+        </section>
+
+        <section>
+          <div class="head">Moderator Accounts</div>
+          <div class="body" style="padding:0;">
+            <table class="table-card">
+              <thead>
+                <tr><th>Username</th><th>Assigned Event</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="moderators-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <div class="head">Moderator Activity Audit Logs</div>
+          <div class="body" style="max-height: 420px; overflow-y: auto; padding:0;">
+            <table class="table-card">
+              <thead>
+                <tr><th>Time</th><th>Moderator</th><th>Action</th><th>Target / Team</th><th>Event</th><th>Details</th></tr>
+              </thead>
+              <tbody id="audit-logs-table"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-gb">
+      <div>
+        <section>
+          <div class="head">
+            <span>Gridboards</span>
+            <button id="btn-select-all" onclick="toggleSelectAll()">Select All</button>
+          </div>
+          <div class="body">
+            <div class="board-grid" id="boards-grid"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="head">Add Gridboard Screen</div>
+          <div class="body">
+            <form id="form-add-gb">
+              <label>Board number<input id="ngb-id" type="number" min="1" required placeholder="21"></label>
+              <label>Username<input id="ngb-user" required pattern="[A-Za-z0-9_.-]+" placeholder="gridboard21"></label>
+              <label>Password<input id="ngb-pass" type="text" minlength="8" required placeholder="min 8 characters"></label>
+              <button>Create Gridboard Account</button>
+              <div class="notice" id="ngb-notice" role="alert"></div>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section>
+          <div class="head" id="gb-selected-title">Select a Gridboard</div>
+          <div class="body">
+            <form id="form-gb">
+              <label>Display Mode
+                <select id="gb-mode">
+                  <option value="next_event">Next event</option>
+                  <option value="current_event">Current event</option>
+                  <option value="trailer">Trailer</option>
+                  <option value="break">Break</option>
+                  <option value="single_leaderboard">Single leaderboard</option>
+                  <option value="multi_leaderboard">Multi-leaderboard (max 8)</option>
+                  <option value="winner">Winner</option>
+                </select>
+              </label>
+
+              <label class="gb-event-field">Event<select id="gb-event"></select></label>
+              <label class="gb-trailer-event-field hidden">Event (with trailer)<select id="gb-trailer-event"></select></label>
+              <label class="gb-multi-field hidden">Events<div class="checks" id="gb-events"></div></label>
+              <label class="gb-message-field hidden">Back in (minutes)<input id="gb-break-mins" type="number" min="1" max="720" placeholder="10"></label>
+              <label class="gb-note-field hidden">Note under Break (e.g., lunch location)<input id="gb-break-note" maxlength="200" placeholder="Lunch is organized at ..."></label>
+              <label class="gb-time-field hidden">Start Time<input id="gb-start" placeholder="15:30"></label>
+
+              <button id="btn-apply-gb">Apply Configuration</button>
+              <div class="notice" id="gb-notice" role="alert"></div>
+            </form>
+          </div>
+        </section>
+
+        <section>
+          <div class="head">Gridboard Header Text</div>
+          <div class="body">
+            <form id="form-header">
+              <label>Rolling lanyard text (default: TAMS 2026)<input id="header-text-input" maxlength="60" placeholder="TAMS 2026"></label>
+              <button>Update Header</button>
+              <div class="notice" id="header-notice" role="alert"></div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let activeTab = 'mod';
+    let pollInterval = null;
+    let selectedBoardId = 1;
+    let selectAllGridboards = false;
+    let boardsList = [];
+
+    const BACKGROUNDS = [];
+    const TRAILER_EVENT_IDS = [8, 9, 11, 12, 13, 14, 19, 20, 21];
+    const ICON_POWER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>';
+    const ICON_KEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>';
+
+    async function api(path, options) {
+      const r = await fetch(path, options);
+      if (r.status === 401 || r.status === 403) {
+        location.assign('/login?next=/admin');
+        throw Error('Access denied');
+      }
+      if (!r.ok) throw Error((await r.json()).detail || 'Request failed');
+      return r.json();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById(`tab-btn-${tab}`).classList.add('active');
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      if (tab === 'mod') startPolling();
+      else stopPolling();
+    }
+
+    async function loadStats() {
+      try {
+        const counts = await api('/connections');
+        document.getElementById('metrics').innerHTML = Object.entries(counts)
+          .map(([k, v]) => `<div class="metric"><b>${v}</b><span>${k.replaceAll('_', ' ')}</span></div>`)
+          .join('');
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('stats-time').textContent = '· ' + t;
+      } catch {}
+    }
+
+    async function loadAuditLogs() {
+      try {
+        const logs = await api('/admin/audit-logs');
+        const tbody = document.getElementById('audit-logs-table');
+        if (!logs.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted">No activity logged yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = logs.map(l => {
+          const dt = new Date(l.timestamp).toLocaleTimeString();
+          const changeStr = (l.old_value || l.new_value) ? `${l.old_value || 'None'} → ${l.new_value || ''}` : '-';
+          return `<tr>
+            <td data-label="Time">${dt}</td>
+            <td data-label="Moderator"><b>${l.moderator_username}</b></td>
+            <td data-label="Action">${l.action}</td>
+            <td data-label="Target / Team">${l.target_username || '-'}</td>
+            <td data-label="Event">${l.event_id ? 'Event ' + l.event_id : '-'}</td>
+            <td data-label="Details">${changeStr}</td>
+          </tr>`;
+        }).join('');
+      } catch {}
+    }
+
+    function startPolling() {
+      stopPolling();
+      loadStats();
+      loadAuditLogs();
+      pollInterval = setInterval(() => {
+        if (activeTab === 'mod') {
+          loadStats();
+          loadAuditLogs();
+        }
+      }, 5000);
+    }
+
+    function stopPolling() {
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+    }
+
+    async function loadModerators(events) {
+      const mods = await api('/admin/moderators');
+      const tbody = document.getElementById('moderators-table');
+      tbody.innerHTML = mods.length ? mods.map(m => `<tr>
+        <td data-label="Username"><b>${m.username}</b></td>
+        <td data-label="Assigned Event">Event ${m.event_id}</td>
+        <td data-label="Status">${m.active ? '<span class="mod-status active">Active</span>' : '<span class="mod-status suspended">Suspended</span>'}</td>
+        <td data-label="Actions">
+          <div class="actions-cell">
+            <button class="icon-action ${m.active ? 'on' : 'off'}" data-action="active" data-id="${m.id}" data-active="${m.active}" aria-label="${m.active ? 'Suspend moderator' : 'Activate moderator'}" title="${m.active ? 'Suspend moderator' : 'Activate moderator'}">${ICON_POWER}</button>
+            <button class="icon-action" data-action="password" data-id="${m.id}" aria-label="Reset password" title="Reset password">${ICON_KEY}</button>
+          </div>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="4" class="muted">No moderators configured.</td></tr>';
+    }
+
+    document.getElementById('form-create-mod').addEventListener('submit', async e => {
+      e.preventDefault();
+      const notice = document.getElementById('mod-notice');
+      notice.className = 'notice';
+      try {
+        await api('/admin/moderators', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('mod-username').value.trim(),
+            password: document.getElementById('mod-password').value,
+            event_id: +document.getElementById('mod-event').value
+          })
+        });
+        notice.textContent = 'Moderator created successfully.';
+        e.target.reset();
+        await load();
+      } catch (err) {
+        notice.className = 'notice err';
+        notice.textContent = err.message;
+      }
+    });
+
+    document.getElementById('moderators-table').addEventListener('click', async e => {
+      const b = e.target.closest('button[data-id]');
+      if (!b) return;
+      const tr = b.closest('tr');
+      const username = tr ? (tr.querySelector('[data-label="Username"]')?.textContent || 'this moderator').trim() : 'this moderator';
+      let body;
+      if (b.dataset.action === 'active') {
+        const isCurrentlyActive = b.dataset.active === 'true';
+        if (isCurrentlyActive && !confirm(`Suspend moderator "${username}"? They will lose access immediately.`)) return;
+        body = { active: !isCurrentlyActive };
+      }
+      if (b.dataset.action === 'password') {
+        const password = prompt(`New password for "${username}" (at least 8 characters):`);
+        if (!password) return;
+        body = { password };
+      }
+      try {
+        await api(`/admin/moderators/${b.dataset.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        await load();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    function toggleSelectAll() {
+      selectAllGridboards = !selectAllGridboards;
+      const btn = document.getElementById('btn-select-all');
+      btn.classList.toggle('active', selectAllGridboards);
+      btn.textContent = selectAllGridboards ? 'Deselect All' : 'Select All';
+      updateGbTitle();
+      renderGbBoards();
+    }
+
+    function updateGbTitle() {
+      const title = document.getElementById('gb-selected-title');
+      const btnApply = document.getElementById('btn-apply-gb');
+      if (selectAllGridboards) {
+        title.textContent = 'ALL Gridboards Control (Bulk)';
+        btnApply.textContent = 'Apply to ALL Gridboards';
+      } else {
+        title.textContent = `Gridboard ${selectedBoardId} Control`;
+        btnApply.textContent = `Apply to Gridboard ${selectedBoardId}`;
+      }
+    }
+
+    function renderGbBoards() {
+      const grid = document.getElementById('boards-grid');
+      grid.innerHTML = boardsList.map(b => {
+        const cls = selectAllGridboards ? 'board-card all-selected' : (b.id === selectedBoardId ? 'board-card active' : 'board-card');
+        return `<div class="${cls}" data-id="${b.id}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>Gridboard ${b.id}</b>
+            <span class="status-dot ${b.connected ? 'online' : ''}"></span>
+          </div>
+          <span class="muted">${b.connected ? 'Connected' : 'Offline'}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function chooseGb(id) {
+      if (selectAllGridboards) selectAllGridboards = false;
+      document.getElementById('btn-select-all').classList.remove('active');
+      document.getElementById('btn-select-all').textContent = 'Select All';
+      selectedBoardId = id;
+      updateGbTitle();
+      const b = boardsList.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('gb-mode').value = b.mode;
+      const c = b.config || {};
+      document.getElementById('gb-event').value = c.event_id || 1;
+      const te = document.getElementById('gb-trailer-event');
+      te.value = TRAILER_EVENT_IDS.includes(c.event_id) ? c.event_id : TRAILER_EVENT_IDS[0];
+      document.getElementById('gb-break-mins').value = /^\d+$/.test(String(c.message || '').trim()) ? String(c.message).trim() : '';
+      document.getElementById('gb-break-note').value = c.sub_message || '';
+      document.getElementById('gb-start').value = c.start_time || '';
+      document.querySelectorAll('#gb-events input').forEach(x => x.checked = (c.event_ids || []).includes(+x.value));
+      gbFields();
+      renderGbBoards();
+    }
+
+    function gbFields() {
+      const mode = document.getElementById('gb-mode').value;
+      document.querySelector('.gb-event-field').classList.toggle('hidden', !['next_event', 'current_event', 'single_leaderboard', 'winner'].includes(mode));
+      document.querySelector('.gb-trailer-event-field').classList.toggle('hidden', mode !== 'trailer');
+      document.querySelector('.gb-multi-field').classList.toggle('hidden', mode !== 'multi_leaderboard');
+      document.querySelector('.gb-message-field').classList.toggle('hidden', mode !== 'break');
+      document.querySelector('.gb-note-field').classList.toggle('hidden', mode !== 'break');
+      document.querySelector('.gb-time-field').classList.toggle('hidden', mode !== 'next_event');
+    }
+
+    document.getElementById('boards-grid').addEventListener('click', e => {
+      const card = e.target.closest('.board-card');
+      if (card && card.dataset.id) chooseGb(+card.dataset.id);
+    });
+
+    document.getElementById('form-add-gb').addEventListener('submit', async e => {
+      e.preventDefault();
+      const notice = document.getElementById('ngb-notice');
+      notice.className = 'notice';
+      try {
+        const user = await api('/admin/gridboards/accounts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('ngb-user').value.trim(),
+            password: document.getElementById('ngb-pass').value,
+            gridboard_id: +document.getElementById('ngb-id').value
+          })
+        });
+        notice.textContent = `Gridboard account "${user.username}" created for board ${user.gridboard_id}. Sign in at /gridboard?board=${user.gridboard_id}.`;
+        e.target.reset();
+        boardsList = await api('/admin/gridboards');
+        renderGbBoards();
+      } catch (err) {
+        notice.className = 'notice err';
+        notice.textContent = err.message;
+      }
+    });
+
+    document.getElementById('gb-mode').addEventListener('change', gbFields);
+
+    async function loadHeaderSetting() {
+      try {
+        const s = await api('/api/settings');
+        document.getElementById('header-text-input').value = s.header_text || 'TAMS 2026';
+      } catch {}
+    }
+
+    document.getElementById('form-header').addEventListener('submit', async e => {
+      e.preventDefault();
+      const notice = document.getElementById('header-notice');
+      notice.className = 'notice';
+      try {
+        const s = await api('/admin/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ header_text: document.getElementById('header-text-input').value.trim() })
+        });
+        notice.textContent = `Header updated to "${s.header_text}". All gridboards will roll it in live.`;
+      } catch (err) {
+        notice.className = 'notice err';
+        notice.textContent = err.message;
+      }
+    });
+
+    document.getElementById('form-gb').addEventListener('submit', async e => {
+      e.preventDefault();
+      const notice = document.getElementById('gb-notice');
+      notice.className = 'notice';
+      const mode = document.getElementById('gb-mode').value;
+      const payload = { mode };
+
+      if (['next_event', 'current_event', 'single_leaderboard', 'winner'].includes(mode)) payload.event_id = +document.getElementById('gb-event').value;
+      if (mode === 'trailer') payload.event_id = +document.getElementById('gb-trailer-event').value;
+      if (mode === 'multi_leaderboard') payload.event_ids = [...document.querySelectorAll('#gb-events input:checked')].map(x => +x.value).slice(0, 8);
+      if (mode === 'break') {
+        payload.message = document.getElementById('gb-break-mins').value.trim() || '10';
+        const note = document.getElementById('gb-break-note').value.trim();
+        if (note) payload.sub_message = note;
+      }
+      if (mode === 'next_event') payload.start_time = document.getElementById('gb-start').value.trim();
+
+      try {
+        const url = selectAllGridboards ? '/admin/gridboards/bulk' : `/admin/gridboards/${selectedBoardId}`;
+        await api(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        notice.textContent = selectAllGridboards ? 'Configuration applied to ALL gridboards.' : `Configuration sent to Gridboard ${selectedBoardId}.`;
+        await load();
+      } catch (err) {
+        notice.className = 'notice err';
+        notice.textContent = err.message;
+      }
+    });
+
+    async function load() {
+      const me = await api('/auth/me');
+      if (me.role !== 'admin') {
+        location.assign('/moderator');
+        return;
+      }
+      const events = await api('/api/events');
+      document.getElementById('mod-event').innerHTML = events.map(x => `<option value="${x.id}">${x.name}</option>`).join('');
+      document.getElementById('gb-event').innerHTML = events.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+      document.getElementById('gb-trailer-event').innerHTML = events.filter(e => TRAILER_EVENT_IDS.includes(e.id)).map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+      document.getElementById('gb-events').innerHTML = events.map(e => `<label><input type="checkbox" value="${e.id}"> ${e.name}</label>`).join('');
+
+      await loadHeaderSetting();
+      await loadModerators(events);
+      boardsList = await api('/admin/gridboards');
+      renderGbBoards();
+      chooseGb(selectedBoardId);
+    }
+
+    window.addEventListener('unload', () => {
+      stopPolling();
+    });
+
+    load().then(() => startPolling()).catch(err => {
+      document.getElementById('mod-notice').className = 'notice err';
+      document.getElementById('mod-notice').textContent = err.message;
+    });
+  </script>
+</body>
+</html>

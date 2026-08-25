@@ -9,13 +9,13 @@ from typing import Any
 
 import redis.asyncio as aioredis
 
-from .config import REDIS_CHANNEL, REDIS_URL
+from .config import EVENT_COUNT, REDIS_CHANNEL, REDIS_URL
 
 logger = logging.getLogger(__name__)
 
 _client: aioredis.Redis | None = None
 
-VALID_ROOMS = [str(i) for i in range(1, 11)] + ["gridboard"]
+VALID_ROOMS = [str(i) for i in range(1, EVENT_COUNT + 1)] + ["gridboard"]
 
 
 class LeaderboardCache:
@@ -30,7 +30,7 @@ class LeaderboardCache:
 
     def all_events(self) -> dict[str, list[dict[str, Any]]]:
         # idk if u want it this way, or u want a combined leaderboard , lmk
-        return {str(i): self._data.get(str(i), []) for i in range(1, 11)}
+        return {str(i): self._data.get(str(i), []) for i in range(1, EVENT_COUNT + 1)}
 
 
 cache = LeaderboardCache()
@@ -56,6 +56,14 @@ async def publish_update(payload: str) -> None:
     await _client.publish(REDIS_CHANNEL, payload)
 
 
+async def publish_gridboard_update(board_id: int, state: dict[str, Any]) -> None:
+    await publish_update(json.dumps({"type": "gridboard_config", "board_id": board_id, "state": state}))
+
+
+async def publish_settings_update(settings: dict[str, Any]) -> None:
+    await publish_update(json.dumps({"type": "settings_update", "settings": settings}))
+
+
 async def redis_listener(manager: Any) -> None:
     while True:
         pubsub = None
@@ -74,6 +82,21 @@ async def redis_listener(manager: Any) -> None:
                 raw: str = message["data"]
                 try:
                     parsed = json.loads(raw)
+                    if parsed.get("type") == "gridboard_config":
+                        await manager.broadcast_gridboard(str(parsed["board_id"]), json.dumps({
+                            "type": "board_config",
+                            "state": parsed["state"],
+                            "events": cache.all_events(),
+                        }))
+                        continue
+
+                    if parsed.get("type") == "settings_update":
+                        await manager.broadcast_all_gridboards(json.dumps({
+                            "type": "settings_update",
+                            "settings": parsed["settings"],
+                        }))
+                        continue
+
                     event_id = str(parsed["event_id"])
 
                     cache.set(event_id, parsed["event_data"])
@@ -89,6 +112,11 @@ async def redis_listener(manager: Any) -> None:
                         "events": cache.all_events(),
                     })
                     await manager.broadcast("gridboard", grid_payload)
+                    await manager.broadcast_all_gridboards(json.dumps({
+                        "type": "leaderboard_update",
+                        "event_id": int(event_id),
+                        "events": cache.all_events(),
+                    }))
 
                 except Exception as exc:
                     logger.warning("Bad Redis message: %s", exc)

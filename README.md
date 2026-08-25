@@ -1,2 +1,2 @@
-just run 
+just run
 `docker compose up --build`

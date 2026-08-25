@@ -2,27 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TAMS - Gridboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>TAMS 2026 - Gridboard</title>
+  <link rel="icon" href="/static/assets/tams-2026.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Parisienne&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #000;
-      --surface: #0b0b0b;
-      --surface2: #0f0f0f;
-      --border: #232323;
-      --text: #fff;
-      --muted: #a3a3a3;
-      --green: #22c55e;
-      --red: #ef4444;
-      --glow: rgba(255,255,255,0.10);
-      --fz-header: clamp(14px, 1.6vh, 22px);
-      --fz-table: clamp(11px, 1.25vh, 18px);
-      --fz-score: clamp(12px, 1.4vh, 20px);
-      --radius: 14px;
+      --bg: #000000;
+      --orange: #3d1402;
+      --yellow: #4e3c04;
+      --paper: #555252;
+      --bar-bg: rgba(6, 6, 10, 0.78);
+      --surface: rgba(6, 6, 12, 0.55);
+      --surface2: rgba(4, 4, 8, 0.72);
+      --border: rgba(237, 237, 237, 0.1);
+      --border-strong: rgba(237, 237, 237, 0.22);
+      --text: #f4f6fb;
+      --muted: rgba(237, 237, 237, 0.6);
+      --green: #34d399;
+      --red: #f87171;
+      --gold: var(--yellow);
+      --silver: #c9d1e0;
+      --bronze: #e8b27c;
+      --radius: 18px;
+      --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     html, body {
@@ -36,196 +46,513 @@
       text-rendering: geometricPrecision;
     }
 
-    #header {
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.85;
+      filter: brightness(0.5);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #header, #footer {
+      position: relative;
+      z-index: 3;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 24px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-      height: 54px;
+      gap: 20px;
+      padding: calc(5px + var(--safe-top)) 24px 5px;
+      background: var(--bar-bg);
+      border-color: var(--border);
+      backdrop-filter: blur(14px);
+      height: clamp(44px, 6.5vh, 72px);
     }
-
-    .logo {
-      font-size: var(--fz-header);
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      text-transform: uppercase;
+    #header { border-bottom: 1px solid var(--border); }
+    #footer { padding-bottom: calc(5px + var(--safe-bottom)); border-top: 1px solid var(--border); }
+    #header img {
+      height: clamp(22px, 3.8vh, 38px);
+      max-height: calc(100% - 8px);
+      width: auto;
+      max-width: clamp(80px, 12vw, 150px);
+      object-fit: contain;
+      opacity: 0.95;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
     }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 18px;
+    #footer img {
+      height: clamp(26px, 4.4vh, 48px);
+      max-height: 80%;
+      max-width: clamp(90px, 14vw, 200px);
+      width: auto;
+      object-fit: contain;
+      opacity: 0.95;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
     }
+    .side-slot { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; height: 100%; }
+    .side-slot.right { justify-content: flex-end; }
 
-    #clock {
-      font-size: var(--fz-header);
+    .title-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 4;
+      font-family: var(--font-display);
       font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.04em;
+      font-size: clamp(15px, 2.3vh, 27px);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper);
+      white-space: nowrap;
+      max-width: 52vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 0 24px rgba(255, 96, 21, 0.35), 0 2px 10px rgba(0, 0, 0, 0.6);
     }
 
-    .status {
+    #clock { font-size: clamp(13px, 1.8vh, 21px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.05em; color: var(--paper); }
+    .status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); transition: background 0.3s; flex-shrink: 0; }
+    .dot.connected { background: var(--green); box-shadow: 0 0 12px rgba(52, 211, 153, 0.8); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    #stage {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 0;
+      padding: 6px 20px;
       display: flex;
+    }
+    #stage-screen {
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(.22,.61,.36,1), filter 0.4s ease;
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+    #stage-screen.leaving { opacity: 0; transform: scale(0.97) translateY(8px); filter: blur(6px); }
+    #stage-screen.entering { opacity: 0; transform: scale(1.02) translateY(-8px); filter: blur(6px); transition: none; }
+
+    .signage-screen {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 24px;
+      min-height: 0;
+    }
+    .signage-badge {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(4, 4, 8, 0.6);
+      border: 1px solid rgba(237, 237, 237, 0.22);
+      font-size: clamp(12px, 1.4vw, 15px);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--paper);
+      margin-bottom: clamp(12px, 2.4vh, 26px);
+      backdrop-filter: blur(10px);
+    }
+    .signage-badge.live { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 12px rgba(248, 113, 113, 0.9); animation: pulse 1.6s ease-in-out infinite; }
+    .signage-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 5vw, 68px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: #fff;
+      overflow-wrap: anywhere;
+      max-width: 90vw;
+      text-shadow: 0 0 46px rgba(255, 96, 21, 0.35);
+    }
+    .signage-sub {
+      font-size: clamp(14px, 1.8vw, 24px);
       color: var(--muted);
+      max-width: 900px;
+      margin-top: 12px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
     }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--red);
-      transition: background 0.3s;
-      flex-shrink: 0;
+    .poster-img {
+      max-width: min(320px, 52vh, 60vw);
+      max-height: min(300px, 42vh);
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      object-fit: cover;
+      margin-bottom: clamp(12px, 2.2vh, 24px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
     }
-    .dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); }
-
-    #grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      grid-template-rows: repeat(2, 1fr);
+    .countdown-pill {
+      margin-top: clamp(12px, 2.4vh, 26px);
+      display: inline-flex;
+      align-items: baseline;
       gap: 10px;
-      padding: 10px;
-      height: calc(100vh - 54px);
+      padding: clamp(10px, 1.6vh, 18px) clamp(22px, 3vw, 40px);
+      border-radius: 999px;
+      background: rgba(4, 4, 8, 0.62);
+      border: 1px solid rgba(255, 212, 70, 0.45);
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--yellow);
+      font-size: clamp(18px, 2.6vw, 34px);
+      overflow: hidden;
+      animation: rollDown 0.7s cubic-bezier(.22,.61,.36,1);
+      backdrop-filter: blur(10px);
     }
+    .countdown-pill b { color: #fff; font-size: 1.25em; font-variant-numeric: tabular-nums; }
+    @keyframes rollDown {
+      0%   { transform: translateY(-120%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .trailer-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    .break-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(20px, 4vw, 56px);
+      width: 100%;
+    }
+    .break-row img { height: clamp(70px, 14vh, 180px); width: auto; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.5)); }
+    .break-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(56px, 12vw, 160px);
+      letter-spacing: 0.14em;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0 60px rgba(255, 96, 21, 0.55), 0 0 120px rgba(255, 212, 70, 0.25);
+    }
+    .break-note {
+      margin-top: clamp(10px, 2vh, 22px);
+      padding-bottom: 6px;
+      font-size: clamp(15px, 2vw, 26px);
+      font-weight: 600;
+      color: var(--paper);
+      border-bottom: 2px dashed rgba(237, 237, 237, 0.45);
+      max-width: min(760px, 80vw);
+    }
+
+    .single-split {
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(260px, 34%) 1fr;
+      gap: 18px;
+      min-height: 0;
+    }
+    .single-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      min-height: 0;
+      overflow: hidden;
+    }
+    .single-left img { max-width: 94%; max-height: 72%; object-fit: contain; border-radius: 12px; box-shadow: 0 16px 44px rgba(0,0,0,0.5); }
+    .single-left .single-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(18px, 2.6vh, 32px); line-height: 1.15; overflow-wrap: anywhere; }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: border-color 0.4s, box-shadow 0.4s;
       position: relative;
+      min-height: 0;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-
-    .panel.flash {
-      border-color: rgba(255,255,255,0.55);
-      box-shadow: 0 0 18px var(--glow);
-    }
-
     .panel-header {
       background: var(--surface2);
-      padding: 8px 12px;
+      padding: clamp(8px, 1.3vh, 14px) 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+      gap: 10px;
     }
-
-    .panel-title {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-    }
-
-    .panel-count {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .panel-table {
-      flex: 1;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
+    .panel-title { font-size: clamp(12px, 1.6vh, 17px); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .panel-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .panel-table { flex: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     thead th {
-      background: transparent;
-      padding: 5px 10px;
-      font-size: 10px;
-      font-weight: 600;
+      padding: clamp(5px, 0.9vh, 10px) 12px;
+      font-size: 11px;
+      font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
+      text-align: left;
     }
-
-    th.col-rank { width: 36px; }
-    th.col-score { text-align: right; width: clamp(92px, 18%, 150px); }
-
-    tbody tr {
-      border-bottom: 1px solid var(--border);
-      transition: background 0.15s;
-    }
+    th.col-rank { width: 44px; }
+    th.col-score { text-align: right; width: clamp(96px, 20%, 170px); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.2s; }
     tbody tr:last-child { border-bottom: none; }
-
-    tbody td {
-      padding: 6px 10px;
-      font-size: var(--fz-table);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .col-rank {
-      font-weight: 700;
-      width: 36px;
-      color: var(--muted);
-    }
-    .rank-1 { color: var(--text); }
-    .rank-2 { color: rgba(255,255,255,0.88); }
-    .rank-3 { color: rgba(255,255,255,0.78); }
-
+    tbody td { padding: clamp(5px, 1vh, 11px) 12px; font-size: var(--fz-table, clamp(13px, 1.8vh, 21px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .col-rank { font-weight: 800; width: 44px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    tr.rank-1 { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 16%, transparent), transparent 70%); }
+    tr.rank-2 { background: linear-gradient(90deg, color-mix(in oklab, var(--silver) 11%, transparent), transparent 70%); }
+    tr.rank-3 { background: linear-gradient(90deg, color-mix(in oklab, var(--bronze) 11%, transparent), transparent 70%); }
+    tr.rank-1 .col-rank { color: var(--gold); text-shadow: 0 0 16px rgba(255, 212, 70, 0.5); }
+    tr.rank-2 .col-rank { color: var(--silver); }
+    tr.rank-3 .col-rank { color: var(--bronze); }
     .col-name { font-weight: 500; }
+    .col-score { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; font-size: var(--fz-score, clamp(14px, 2vh, 24px)); }
+    .empty-row td { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 12px; }
 
-    .col-score {
-      text-align: right;
+    .multi-grid {
+      height: 100%;
+      display: grid;
+      grid-auto-rows: 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .winner-screen { gap: clamp(6px, 1.4vh, 16px); }
+    .winner-event-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4.8vh, 64px);
       font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      font-size: var(--fz-score);
-      width: clamp(92px, 18%, 150px);
-      overflow: visible;
-      text-overflow: clip;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 0 36px rgba(255, 96, 21, 0.4), 0 2px 10px rgba(0, 0, 0, 0.7);
+      margin-bottom: clamp(4px, 1vh, 12px);
+      max-width: 90vw;
+      overflow-wrap: anywhere;
     }
-
-    .empty-row td {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      padding: 16px 10px;
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(14px, 3vw, 44px);
+      width: 100%;
+      max-width: 1100px;
     }
-
-    @keyframes rowPop {
-      0% { background: rgba(255,255,255,0.10); }
-      100% { background: transparent; }
+    .podium-step {
+      flex: 1;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: clamp(12px, 2vh, 22px);
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      animation: riseIn 0.7s cubic-bezier(.22,.61,.36,1) backwards;
     }
-    .row-new { animation: rowPop 0.8s ease forwards; }
+    .podium-step.p1 { order: 2; padding-bottom: clamp(24px, 4.6vh, 52px); border-color: color-mix(in oklab, var(--gold) 55%, transparent); box-shadow: 0 0 50px rgba(255, 212, 70, 0.18); animation-delay: 0.25s; }
+    .podium-step.p2 { order: 1; animation-delay: 0.1s; }
+    .podium-step.p3 { order: 3; animation-delay: 0.4s; }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(40px) scale(0.95); } to { opacity: 1; transform: none; } }
+    .medal { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 3.4vh, 40px); }
+    .p1 .medal { color: var(--gold); text-shadow: 0 0 22px rgba(255, 212, 70, 0.6); }
+    .p2 .medal { color: var(--silver); }
+    .p3 .medal { color: var(--bronze); }
+    .winner-name { font-weight: 700; font-size: clamp(16px, 2.6vh, 30px); overflow-wrap: anywhere; text-align: center; line-height: 1.2; }
+    .winner-score { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; font-size: clamp(13px, 1.8vh, 20px); }
+    .winner-tams { height: clamp(55px, 10vh, 125px); width: auto; object-fit: contain; filter: drop-shadow(0 8px 22px rgba(0,0,0,0.55)); margin-bottom: clamp(4px, 1vh, 12px); }
 
     ::-webkit-scrollbar { display: none; }
+
+    #gate {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(10px);
+    }
+    #gate.show { display: flex; }
+    .gate-panel {
+      width: min(92vw, 380px);
+      padding: 28px;
+      border-radius: 18px;
+      background: rgba(6, 6, 12, 0.9);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    }
+    .gate-panel h1 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .gate-panel p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 18px; }
+    .gate-form { display: grid; gap: 12px; }
+    .gate-form label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .gate-form input {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #000;
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+    }
+    .gate-form input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+    .gate-form button {
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--orange);
+      color: #fff;
+      font: 700 14px Inter, sans-serif;
+      cursor: pointer;
+    }
+    .gate-err { min-height: 18px; color: var(--red); font-size: 13px; }
+
+    @media (max-width: 720px) {
+      .single-split { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .single-left { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 14px; }
+      .single-left img { max-height: 64px; max-width: 30%; }
+      .multi-grid { grid-template-columns: 1fr; }
+      .break-row img { height: clamp(48px, 9vh, 96px); }
+      #header, #footer { padding-left: 14px; padding-right: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dot.connected, .live-dot, .countdown-pill, .podium-step { animation: none !important; }
+      #stage-screen { transition: opacity 0.25s !important; transform: none !important; filter: none !important; }
+    }
   </style>
 </head>
 <body>
-  <div id="header">
-    <div class="logo">TAMS Gridboard</div>
-    <div class="header-right">
-      <div id="clock">--:--:--</div>
-      <div class="status">
-        <div class="dot" id="dot"></div>
-        <span id="status-text">Connecting…</span>
+  <div class="bg" id="bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <header id="header">
+      <div class="side-slot">
+        <img src="/static/assets/pesu-logo.png" alt="PES University" />
       </div>
+      <div class="title-center" id="header-text">TAMS 2026</div>
+      <div class="side-slot right">
+        <div id="clock">--:--:--</div>
+        <div class="status">
+          <div class="dot" id="dot"></div>
+          <span id="status-text">Connecting…</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="stage">
+      <div id="stage-screen"></div>
+    </main>
+
+    <footer id="footer">
+      <img src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
+      <img src="/static/assets/ola.png" alt="Ola Krutrim" />
+    </footer>
+  </div>
+
+  <div id="gate">
+    <div class="gate-panel">
+      <h1>Gridboard Access</h1>
+      <p id="gate-msg">This screen is locked. Sign in with its gridboard credentials.</p>
+      <form class="gate-form" id="gate-form">
+        <label>Username<input id="gate-user" autocomplete="username" required></label>
+        <label>Password<input id="gate-pass" type="password" autocomplete="current-password" required></label>
+        <button type="submit" id="gate-btn">Unlock</button>
+        <div class="gate-err" id="gate-err" role="alert"></div>
+      </form>
     </div>
   </div>
 
-  <div id="grid"></div>
-
+  <script src="/static/assets/rbits.js"></script>
   <script>
     const MAX_ROWS = 8;
+    let eventsMetaMap = {};
+    let settings = { header_text: "TAMS 2026" };
+
+    async function loadEventsMeta() {
+      try {
+        const res = await fetch('/api/events');
+        if (res.ok) {
+          const list = await res.json();
+          list.forEach(e => { eventsMetaMap[String(e.id)] = e; });
+        }
+      } catch {}
+      try {
+        const res = await fetch('/api/settings');
+        if (res.ok) settings = Object.assign(settings, await res.json());
+      } catch {}
+    }
+
+    function getEventMeta(id) {
+      return eventsMetaMap[String(id)] || {
+        id: Number(id),
+        name: `Event ${id}`,
+        poster: `/static/events/event-${String(id).padStart(2, '0')}.png`,
+        description: `Event ${id} Competition`,
+        accent: '#FF6015'
+      };
+    }
+
+    const TRAILERS = {
+      8:  "https://tams-trailers.b-cdn.net/Frame%20and%20Fortune.mp4",
+      9:  "https://tams-trailers.b-cdn.net/Whodunnit.mp4",
+      11: "https://tams-trailers.b-cdn.net/Bid2Build.mp4",
+      12: "https://tams-trailers.b-cdn.net/Survival%20on%20technotron%20.mp4",
+      13: "https://tams-trailers.b-cdn.net/Arcade%20Trailer%202.mp4",
+      14: "https://tams-trailers.b-cdn.net/Episodes%20Trailer.mp4",
+      19: "https://tams-trailers.b-cdn.net/Dark%20Web%20Rises.mp4",
+      20: "https://tams-trailers.b-cdn.net/Cipher%20Trailer%202.1.mp4",
+      21: "https://tams-trailers.b-cdn.net/Hidden%20in%20the%20Ranks%20Trailer.mp4"
+    };
+
+    const MODE_ALIAS = {
+      leaderboard: 'single_leaderboard',
+      multi_event: 'multi_leaderboard',
+      upcoming_event: 'next_event'
+    };
 
     const clockEl = document.getElementById('clock');
     function tickClock() {
@@ -236,69 +563,225 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    const grid = document.getElementById('grid');
-    const panels = {};
-
-    for (let i = 1; i <= 10; i++) {
-      const id = String(i);
-
-      const panel = document.createElement('div');
-      panel.className = 'panel';
-      panel.id = `panel-${id}`;
-
-      panel.innerHTML = `
-        <div class="panel-header">
-          <span class="panel-title">Event ${i}</span>
-          <span class="panel-count" id="count-${id}">0 participants</span>
-        </div>
-        <div class="panel-table">
-          <table>
-            <thead>
-              <tr>
-                <th class="col-rank">#</th>
-                <th class="col-name">Participant</th>
-                <th class="col-score">Score</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-${id}"></tbody>
-          </table>
-        </div>`;
-
-      grid.appendChild(panel);
-      panels[id] = {
-        panelEl: panel,
-        tbodyEl: document.getElementById(`tbody-${id}`),
-        countEl: document.getElementById(`count-${id}`),
-      };
-    }
+    const stageEl = document.getElementById('stage-screen');
+    const boardId = Number(new URLSearchParams(location.search).get('board') || 1);
+    let state = { mode: 'multi_leaderboard', config: { event_ids: [1, 2, 3, 4] } };
+    let eventData = {};
+    let lastSig = null;
+    let countdownTimer = null;
 
     function escHtml(s) {
-      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
-    function renderPanel(id, data, flash = false) {
-      const { panelEl, tbodyEl, countEl } = panels[id];
+    const POSTER_FALLBACK = '/static/events/_placeholder.svg';
+    function posterTag(meta) {
+      return `<img src="${escHtml(meta.poster)}" class="poster-img" alt="${escHtml(meta.name)}" loading="eager" onerror="this.onerror=null;this.src='${POSTER_FALLBACK}';" />`;
+    }
+
+    function setHeaderText(text) {
+      document.getElementById('header-text').textContent = text || 'TAMS 2026';
+    }
+
+    function tableRows(data) {
       const rows = data.slice(0, MAX_ROWS);
+      if (!rows.length) return `<tr class="empty-row"><td colspan="3">No scores yet</td></tr>`;
+      return rows.map((entry, i) => {
+        const rank = i + 1;
+        const rankClass = rank <= 3 ? ` rank-${rank}` : '';
+        return `<tr class="${rankClass.trim()}">
+          <td class="col-rank">${rank}</td>
+          <td class="col-name">${escHtml(entry.username)}</td>
+          <td class="col-score">${Number(entry.score).toLocaleString()}</td>
+        </tr>`;
+      }).join('');
+    }
 
-      countEl.textContent = `${data.length} participant${data.length !== 1 ? 's' : ''}`;
+    function panelInner(id, data) {
+      const meta = getEventMeta(id);
+      return `<div class="panel-header"><span class="panel-title">${escHtml(meta.name)}</span><span class="panel-count">${data.length} team${data.length !== 1 ? 's' : ''}</span></div>
+        <div class="panel-table"><table><thead><tr><th class="col-rank">#</th><th class="col-name">Participant</th><th class="col-score">Score</th></tr></thead><tbody>${tableRows(data)}</tbody></table></div>`;
+    }
 
-      if (!rows.length) {
-        tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="3">No scores yet</td></tr>`;
-      } else {
-        tbodyEl.innerHTML = rows.map((entry, i) => {
-          const rank = i + 1;
-          const rankClass = rank <= 3 ? ` rank-${rank}` : '';
-          return `<tr class="row-new">
-            <td class="col-rank${rankClass}">${rank}</td>
-            <td class="col-name">${escHtml(entry.username)}</td>
-            <td class="col-score">${Number(entry.score).toLocaleString()}</td>
-          </tr>`;
-        }).join('');
+    function startCountdown(elId, startTime) {
+      clearInterval(countdownTimer);
+      const el = () => document.getElementById(elId);
+      const update = () => {
+        const node = el();
+        if (!node) { clearInterval(countdownTimer); return; }
+        let mins = null;
+        const m = /^(\d{1,2}):(\d{2})$/.exec((startTime || '').trim());
+        if (m) {
+          const target = new Date();
+          target.setHours(+m[1], +m[2], 0, 0);
+          mins = Math.round((target - Date.now()) / 60000);
+        }
+        node.innerHTML = mins === null
+          ? `Starting soon`
+          : mins > 0
+            ? `Starting in <b>${mins}</b> min${mins !== 1 ? 's' : ''}`
+            : `Starting now`;
+      };
+      update();
+      countdownTimer = setInterval(update, 20000);
+    }
+
+    function buildScreen(mode, config) {
+      switch (mode) {
+        case 'next_event': {
+          const meta = getEventMeta(config.event_id || 1);
+          return {
+            html: `<section class="signage-screen">
+              <div class="signage-badge">Up Next</div>
+              ${posterTag(meta)}
+              <div class="signage-title">${escHtml(meta.name)}</div>
+              <div class="countdown-pill" id="cd-pill">Starting soon</div>
+            </section>`,
+            after: () => startCountdown('cd-pill', config.start_time)
+          };
+        }
+        case 'current_event': {
+          const meta = getEventMeta(config.event_id || 1);
+          return {
+            html: `<section class="signage-screen">
+              <div class="signage-badge live"><span class="live-dot"></span>Happening Now</div>
+              ${posterTag(meta)}
+              <div class="signage-title">${escHtml(meta.name)}</div>
+              ${meta.description ? `<div class="signage-sub">${escHtml(meta.description)}</div>` : ''}
+            </section>`
+          };
+        }
+        case 'trailer': {
+          const url = TRAILERS[Number(config.event_id)] || '';
+          if (!url) {
+            return { html: `<section class="signage-screen"><div class="signage-badge">Trailer</div><div class="signage-sub">No trailer available for this event.</div></section>` };
+          }
+          return {
+            html: `<video class="trailer-video" src="${url}" autoplay loop playsinline></video>`,
+            after: () => {
+              const v = stageEl.querySelector('video');
+              if (v) { v.volume = 0.5; v.play().catch(() => {}); }
+            }
+          };
+        }
+        case 'break': {
+          const raw = String(config.message || '').trim();
+          const mins = parseInt(raw, 10);
+          const backText = /^\d+$/.test(raw)
+            ? `Will be back in <b>${mins}</b> min${mins !== 1 ? 's' : ''}`
+            : escHtml(raw || 'Will be back shortly');
+          const note = String(config.sub_message || '').trim();
+          return {
+            html: `<section class="signage-screen">
+              <div class="break-row">
+                <img src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
+                <div class="break-title">BREAK</div>
+                <img src="/static/assets/break.png" alt="Break" />
+              </div>
+              ${note ? `<div class="break-note">${escHtml(note)}</div>` : ''}
+              <div class="countdown-pill">${backText}</div>
+            </section>`
+          };
+        }
+        case 'single_leaderboard': {
+          const meta = getEventMeta(config.event_id || 1);
+          const data = eventData[String(config.event_id)] || [];
+          return {
+            html: `<div class="single-split">
+              <div class="single-left">
+                <img src="${escHtml(meta.poster)}" alt="${escHtml(meta.name)}" onerror="this.onerror=null;this.src='${POSTER_FALLBACK}';" />
+                <div class="single-name">${escHtml(meta.name)}</div>
+              </div>
+              <div class="panel" id="lb-panel">${panelInner(config.event_id || 1, data)}</div>
+            </div>`
+          };
+        }
+        case 'multi_leaderboard': {
+          const ids = (config.event_ids || []).slice(0, 8);
+          const maxCols = window.innerWidth < 720 ? 1 : 4;
+          const cols = Math.min(Math.max(ids.length, 1), maxCols);
+          return {
+            html: `<div class="multi-grid" style="grid-template-columns:repeat(${cols}, 1fr)">${ids.map(id =>
+              `<div class="panel" data-event="${id}">${panelInner(id, eventData[String(id)] || [])}</div>`).join('')}</div>`
+          };
+        }
+        case 'winner': {
+          const meta = getEventMeta(config.event_id || 1);
+          const top3 = (eventData[String(config.event_id)] || []).slice(0, 3);
+          const step = (i) => {
+            const e = top3[i];
+            if (!e) return `<div class="podium-step p${i + 1}"><span class="medal">${['🥇', '🥈', '🥉'][i]}</span><span class="winner-name">TBD</span></div>`;
+            return `<div class="podium-step p${i + 1}">
+              <span class="medal">${['🥇', '🥈', '🥉'][i]}</span>
+              <span class="winner-name">${escHtml(e.username)}</span>
+              <span class="winner-score">${Number(e.score).toLocaleString()} pts</span>
+            </div>`;
+          };
+          return {
+            html: `<section class="signage-screen winner-screen">
+              <div class="signage-badge">Winner</div>
+              <div class="winner-event-title">${escHtml(meta.name)}</div>
+              <img class="winner-tams" src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
+              <div class="podium">${step(1)}${step(0)}${step(2)}</div>
+            </section>`
+          };
+        }
+        default:
+          return { html: `<section class="signage-screen"><div class="signage-badge">Standby</div></section>` };
       }
+    }
 
-      if (flash) {
-        panelEl.classList.add('flash');
-        setTimeout(() => panelEl.classList.remove('flash'), 1200);
+    function normalizeMode(m) { return MODE_ALIAS[m] || m; }
+
+    function applyBackground() {
+      if (!window.RBits || !window.RBits.start) return;
+      window.RBits.start(document.getElementById('bg'), 'prism', {
+        accent: '#FF8121',
+        colors: ['#000000', '#FF8121', '#31487B', '#E5E5E5'],
+        mobile: window.innerWidth < 768,
+        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      });
+    }
+
+    function render(withTransition = true) {
+      const mode = normalizeMode(state.mode);
+      const config = state.config || {};
+      const sig = JSON.stringify([mode, config]);
+      const sameSig = sig === lastSig;
+
+      if (!withTransition || sameSig) {
+        paint(mode, config);
+        lastSig = sig;
+        return;
+      }
+      lastSig = sig;
+      stageEl.classList.add('leaving');
+      setTimeout(() => {
+        paint(mode, config);
+        stageEl.classList.remove('leaving');
+        stageEl.classList.add('entering');
+        requestAnimationFrame(() => requestAnimationFrame(() => stageEl.classList.remove('entering')));
+      }, 380);
+    }
+
+    function paint(mode, config) {
+      clearInterval(countdownTimer);
+      const built = buildScreen(mode, config);
+      stageEl.innerHTML = built.html;
+      if (built.after) built.after();
+    }
+
+    function refreshLeaderboards() {
+      const mode = normalizeMode(state.mode);
+      if (mode === 'single_leaderboard') {
+        const panelEl = document.getElementById('lb-panel');
+        if (panelEl) panelEl.innerHTML = panelInner(state.config.event_id || 1, eventData[String(state.config.event_id)] || []);
+      } else if (mode === 'multi_leaderboard') {
+        document.querySelectorAll('.multi-grid .panel').forEach(p => {
+          p.innerHTML = panelInner(p.dataset.event, eventData[String(p.dataset.event)] || []);
+        });
+      } else if (mode === 'winner') {
+        render(false);
       }
     }
 
@@ -306,10 +789,36 @@
     const statusText = document.getElementById('status-text');
     let ws = null;
     let reconnTimer = null;
+    let lastWsActivity = Date.now();
 
     function setStatus(connected, label) {
       dot.className = 'dot' + (connected ? ' connected' : '');
       statusText.textContent = label;
+    }
+
+    let pongSupported = null;
+    function startHeartbeat() {
+      stopHeartbeat();
+      return setInterval(() => {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        try { ws.send('ping'); } catch {}
+        if (pongSupported === null) {
+          setTimeout(() => {
+            if (pongSupported === null && Date.now() - lastPongCheckSent > 6000) pongSupported = false;
+          }, 6000);
+          lastPongCheckSent = Date.now();
+        }
+        if (pongSupported === true && Date.now() - lastWsActivity > 45000) {
+          console.warn('gridboard: stale link, forcing reconnect');
+          try { ws.close(); } catch {}
+        }
+      }, 15000);
+    }
+    let pingTimer = null;
+    let lastPongCheckSent = 0;
+    let lastAuthRecheck = 0;
+    function stopHeartbeat() {
+      if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
     }
 
     function connect() {
@@ -318,32 +827,133 @@
       setStatus(false, 'Connecting…');
 
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      ws = new WebSocket(`${proto}://${location.host}/ws/gridboard`);
+      ws = new WebSocket(`${proto}://${location.host}/ws/gridboard/${boardId}`);
 
-      ws.onopen = () => setStatus(true, 'Live');
+      ws.onopen = () => { setStatus(true, 'Live'); lastWsActivity = Date.now(); console.info('gridboard: socket open'); };
 
       ws.onmessage = e => {
+        if (e.data === 'pong') { pongSupported = true; lastWsActivity = Date.now(); return; }
+        lastWsActivity = Date.now();
         try {
           const msg = JSON.parse(e.data);
-          if (msg.type === 'full_update') {
-            const changed = msg.event_id !== null ? String(msg.event_id) : null;
-            for (const [id, data] of Object.entries(msg.events)) {
-              renderPanel(id, data, id === changed);
-            }
+          if (msg.type === 'board_config') {
+            state = msg.state || state;
+            eventData = msg.events || eventData;
+            if (msg.settings) { settings = Object.assign(settings, msg.settings); setHeaderText(settings.header_text); }
+            render();
           }
-        } catch {}
+          if (msg.type === 'settings_update') {
+            settings = Object.assign(settings, msg.settings || {});
+            setHeaderText(settings.header_text);
+          }
+          if (msg.type === 'leaderboard_update') {
+            eventData = msg.events || eventData;
+            refreshLeaderboards();
+          }
+        } catch (err) {
+          console.warn('gridboard: bad message', err);
+        }
       };
 
-      ws.onclose = () => {
+      ws.onclose = (ev) => {
+        console.warn('gridboard: socket closed code=' + ev.code + ' reason=' + (ev.reason || 'none') + ' clean=' + ev.wasClean);
+        if (ev.code === 4001) {
+          showGate("Access denied: sign in with this gridboard credentials.");
+          setStatus(false, 'Locked');
+          stopHeartbeat();
+          return;
+        }
+        if (ev.code === 1006) {
+          const now = Date.now();
+          if (now - lastAuthRecheck > 4000) {
+            lastAuthRecheck = now;
+            checkAuth().then(ok => { if (!ok) showGate("Session expired: sign in with this gridboard credentials."); });
+          }
+        }
         setStatus(false, 'Reconnecting…');
-        reconnTimer = setTimeout(connect, 2500);
+        clearTimeout(reconnTimer);
+        reconnTimer = setTimeout(connect, 1500);
       };
 
-      ws.onerror = () => ws.close();
+      ws.onerror = () => { try { ws.close(); } catch {} };
+
+      stopHeartbeat();
+      pingTimer = startHeartbeat();
     }
 
-    connect();
+    function showGate(msg) {
+      if (msg) document.getElementById('gate-msg').textContent = msg;
+      document.getElementById('gate').classList.add('show');
+    }
+
+    function hideGate() {
+      document.getElementById('gate').classList.remove('show');
+      document.getElementById('gate-pass').value = '';
+      document.getElementById('gate-err').textContent = '';
+    }
+
+    async function checkAuth() {
+      try {
+        const r = await fetch('/auth/me');
+        if (!r.ok) return false;
+        const user = await r.json();
+        return user.role === 'gridboard';
+      } catch { return false; }
+    }
+
+    document.getElementById('gate-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = document.getElementById('gate-err');
+      const btn = document.getElementById('gate-btn');
+      err.textContent = '';
+      btn.disabled = true;
+      try {
+        const r = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('gate-user').value.trim(),
+            password: document.getElementById('gate-pass').value,
+          })
+        });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Sign-in failed');
+        if (body.role !== 'gridboard') throw new Error('These credentials are not a gridboard account');
+        hideGate();
+        boot();
+      } catch (ex) {
+        err.textContent = ex.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (!ws || ws.readyState > WebSocket.OPEN) { clearTimeout(reconnTimer); connect(); }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && (!ws || ws.readyState > WebSocket.OPEN)) {
+        clearTimeout(reconnTimer); connect();
+      }
+    });
+
+    async function boot() {
+      if (!Number.isInteger(boardId) || boardId < 1) {
+        setStatus(false, 'Invalid board');
+        return;
+      }
+      if (!(await checkAuth())) {
+        showGate();
+        setStatus(false, 'Locked');
+        return;
+      }
+      connect();
+      await loadEventsMeta();
+      setHeaderText(settings.header_text);
+      try { applyBackground(); } catch (err) { console.warn('gridboard: background failed', err); }
+    }
+
+    boot();
   </script>
 </body>
 </html>
-

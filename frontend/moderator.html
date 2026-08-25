@@ -2,266 +2,329 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TAMS Mod Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <title>TAMS Moderator Panel</title>
+  <link rel="icon" href="/static/assets/tams-2026.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    :root{
-      --bg: #000;
-      --panel: #0b0b0b;
-      --panel2: #0f0f0f;
-      --border: #232323;
-      --text: #fff;
-      --muted: #a3a3a3;
-      --muted2: #737373;
-      --danger: #ef4444;
-      --ok: #22c55e;
+    :root {
+      --bg: #0a0a0c;
+      --panel: #111114;
+      --panel2: #17171b;
+      --border: #26262c;
+      --border-strong: #3a3a44;
+      --text: #f5f6fa;
+      --muted: #9aa0ae;
+      --muted2: #6c7180;
+      --accent: #6366f1;
+      --ok: #34d399;
+      --danger: #f87171;
       --radius: 14px;
-      --shadow: 0 1px 0 rgba(255,255,255,0.06), 0 18px 60px rgba(0,0,0,0.65);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    html, body { height: 100%; }
-    body{
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
       font-family: 'Inter', sans-serif;
       background: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
       text-rendering: geometricPrecision;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
     }
 
-    .wrap{
-      min-height: 100%;
+    .wrap { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+    header {
       display: flex;
-      flex-direction: column;
-    }
-
-    header{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      padding: 18px 24px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
       border-bottom: 1px solid var(--border);
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(10px);
+      background: rgba(10, 10, 12, 0.86);
+      backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { height: 32px; width: auto; aspect-ratio: 128 / 56; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45)); }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-title { font-weight: 900; letter-spacing: -0.02em; font-size: 15px; text-transform: uppercase; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .brand{
-      display:flex;
-      flex-direction:column;
-      gap: 2px;
-    }
-    .title{
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      font-size: 16px;
-      text-transform: uppercase;
-    }
-    .subtitle{
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: 0.02em;
-    }
-
-    .pill{
-      display:inline-flex;
-      align-items:center;
+    .pill {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      padding: 8px 10px;
+      min-height: 36px;
+      padding: 0 12px;
       border: 1px solid var(--border);
       border-radius: 999px;
       background: var(--panel);
       color: var(--muted);
       font-size: 12px;
-      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: auto;
     }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); flex-shrink: 0; transition: background 0.3s; }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
 
-    .dot{
-      width: 8px; height: 8px;
-      border-radius: 999px;
-      background: var(--danger);
-      box-shadow: 0 0 0 2px rgba(255,255,255,0.06);
+    .logout {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      min-height: 38px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
       flex-shrink: 0;
     }
-    .dot.ok{ background: var(--ok); }
+    .logout:hover, .logout:focus-visible { color: var(--danger); border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.08); }
+    .logout svg { width: 18px; height: 18px; }
+    @media (max-width: 520px) { .logout { width: 42px; height: 42px; min-height: 42px; } }
 
-    main{
+    main {
       flex: 1;
       width: 100%;
-      max-width: 1100px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 22px 24px 30px;
+      padding: 14px 14px calc(90px + var(--safe-bottom));
       display: grid;
-      gap: 16px;
-      grid-template-columns: 380px 1fr;
-      align-items: start;
+      gap: 14px;
     }
 
-    @media (max-width: 980px){
-      main{ grid-template-columns: 1fr; }
+    @media (min-width: 900px) {
+      main { grid-template-columns: 320px 1fr; align-items: start; }
+      .card.add-score { grid-column: 1; }
+      .card.leaderboard { grid-column: 2; grid-row: 1 / span 2; }
+      .card.event { grid-column: 1 / -1; }
     }
 
-    .card{
+    .card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-      box-shadow: var(--shadow);
+      background: var(--panel);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
       overflow: hidden;
     }
 
-    .card-h{
-      padding: 14px 16px;
+    .card-h {
+      padding: 13px 15px;
       border-bottom: 1px solid var(--border);
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      background: rgba(0,0,0,0.35);
-    }
-
-    .card-h h2{
-      font-size: 12px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .card-b{ padding: 16px; }
-
-    .form{
-      display:flex;
-      flex-direction:column;
-      gap: 12px;
-    }
-
-    label{
-      display:flex;
-      flex-direction:column;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    input, select{
-      width: 100%;
-      background: #000;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      outline: none;
-      font-size: 14px;
-    }
-    input:focus, select:focus{
-      border-color: rgba(255,255,255,0.45);
-      box-shadow: 0 0 0 3px rgba(255,255,255,0.10);
-    }
-
-    .row{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      background: var(--panel2);
+    }
+    .card-h h2 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
+    .card-b { padding: 15px; }
+
+    .event-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .event-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .event-meta b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .form { display: grid; gap: 12px; }
+    label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    input, select, textarea {
+      padding: 13px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+      width: 100%;
+      min-width: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: transparent;
     }
 
-    .btn{
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap: 8px;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
+    .form-actions { display: flex; gap: 8px; }
+
+    .btn {
+      flex: 1;
+      min-height: 46px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--text);
+      color: var(--bg);
+      font: 700 14px 'Inter', sans-serif;
       cursor: pointer;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: #fff;
-      color: #000;
-      user-select: none;
-      transition: transform 0.08s ease, background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    .btn:active{ transform: translateY(1px); }
-    .btn.secondary{
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn.secondary {
+      flex: 0 0 auto;
       background: transparent;
       color: var(--text);
-      border-color: var(--border);
+      border: 1px solid var(--border-strong);
     }
-
-    .hint{
-      color: var(--muted2);
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .toast{
-      display:none;
-      margin-top: 10px;
+    .btn.cancel {
+      flex: 0 0 auto;
+      background: transparent;
+      color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: var(--panel);
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.35;
-      white-space: pre-wrap;
-    }
-    .toast.show{ display:block; }
-    .toast.ok{ border-color: rgba(34,197,94,0.35); }
-    .toast.err{ border-color: rgba(239,68,68,0.35); }
-
-    table{
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    thead th{
-      text-align:left;
-      padding: 10px 14px;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-      background: rgba(0,0,0,0.35);
-    }
-
-    th.c-r{ width: 56px; }
-    th.c-s{ width: 140px; text-align:right; }
-
-    tbody td{
       padding: 12px 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 14px;
     }
-    tbody tr:last-child td{ border-bottom: none; }
+    .btn.cancel:hover { color: var(--danger); border-color: rgba(248, 113, 113, 0.45); }
+    .btn.danger {
+      flex: 0 0 auto;
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      padding: 12px 14px;
+    }
+    .btn.danger:hover {
+      background: rgba(248, 113, 113, 0.25);
+      border-color: var(--danger);
+    }
 
-    td.rank{
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
+    .edit-hint {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(99, 102, 241, 0.1);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(99, 102, 241, 0.25);
     }
-    td.user{ font-weight: 600; }
-    td.score{
-      text-align:right;
+    .edit-hint.show { display: flex; }
+
+    .lb-scroll { max-height: none; overflow: visible; }
+    @media (min-width: 900px) {
+      .lb-scroll { max-height: calc(100dvh - 220px); overflow-y: auto; overscroll-behavior: contain; }
+    }
+
+    .board { list-style: none; display: flex; flex-direction: column; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      min-width: 0;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .row:last-child { border-bottom: 0; }
+    .row:hover { background: var(--panel2); }
+    .row:active { background: rgba(99, 102, 241, 0.15); }
+    .row.selected {
+      background: rgba(99, 102, 241, 0.12);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .rank {
+      flex-shrink: 0;
+      width: 2.1rem;
+      text-align: center;
+      color: var(--muted);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      overflow: visible;
-      text-overflow: clip;
+      font-size: 14px;
+    }
+    .rank-1 .rank { color: #ffd76a; }
+    .rank-2 .rank { color: #c9d1e0; }
+    .rank-3 .rank { color: #e8b27c; }
+
+    .user-col { flex: 1; min-width: 0; }
+    .user-name {
+      font-weight: 600;
+      font-size: 15px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .score-col { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+    .score-val {
+      font-weight: 800;
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
     }
 
-    .empty{
-      padding: 28px 14px;
+    .row-tap-hint {
+      font-size: 11px;
+      color: var(--muted2);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .row:hover .row-tap-hint { opacity: 1; }
+
+    .empty {
+      padding: 40px 16px;
       color: var(--muted2);
       text-align: center;
       font-size: 13px;
+      line-height: 1.6;
+    }
+
+    #toast {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + var(--safe-bottom));
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .toast-box {
+      max-width: 480px;
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: rgba(23, 23, 27, 0.96);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: auto;
+    }
+    .toast-box.show { opacity: 1; transform: translateY(0); }
+    .toast-box.ok { border-color: rgba(52, 211, 153, 0.5); }
+    .toast-box.err { border-color: rgba(248, 113, 113, 0.55); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast-box { transition: none; }
+      .btn:active { transform: none; }
     }
   </style>
 </head>
@@ -269,215 +332,407 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <div class="title">TAMS Mod Dash</div>
+        <img src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
+        <div class="brand-text">
+          <div class="brand-title">TAMS Moderator</div>
+          <div class="brand-sub" id="event-sub">Loading event…</div>
+        </div>
       </div>
       <div class="pill">
         <div class="dot" id="dot"></div>
         <span id="status">Idle</span>
       </div>
+      <button class="btn logout" id="logout" type="button" aria-label="Log out" title="Log out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
     </header>
 
     <main>
-      <section class="card">
+      <section class="card event">
+        <div class="card-b">
+          <div class="event-name" id="event-name">Event -</div>
+          <div class="event-meta">
+            <span>Event <b id="event-id">-</b></span>
+            <span>·</span>
+            <span><b id="count">0</b> teams</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card add-score">
         <div class="card-h">
-          <h2>Update score</h2>
+          <h2 id="form-heading">Add / Update Score</h2>
         </div>
         <div class="card-b">
-          <form class="form" id="form">
-            <div class="row">
-              <label>
-                Event
-                <select id="event">
-                  <option value="1">Event 1</option>
-                  <option value="2">Event 2</option>
-                  <option value="3">Event 3</option>
-                  <option value="4">Event 4</option>
-                  <option value="5">Event 5</option>
-                  <option value="6">Event 6</option>
-                  <option value="7">Event 7</option>
-                  <option value="8">Event 8</option>
-                  <option value="9">Event 9</option>
-                  <option value="10">Event 10</option>
-                </select>
-              </label>
-              <label>
-                Score
-                <input id="score" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required />
-              </label>
+          <form class="form" id="form-score">
+            <div class="edit-hint" id="edit-hint">
+              <span id="edit-hint-text">Editing team</span>
+              <span style="font-size:10px; cursor:pointer;" id="btn-cancel-edit" title="Clear selection">✕ Cancel</span>
             </div>
-
-            <label>
-              Participant name
-              <input id="username" type="text" maxlength="100" required />
+            <label>Team / Participant
+              <input id="username" type="text" maxlength="100" autocomplete="off" placeholder="Type team name or tap a row below" required />
             </label>
-
-            <div class="row">
-              <button class="btn" type="submit">Submit update</button>
-              <button class="btn secondary" id="refresh" type="button">Refresh leaderboard</button>
+            <label>Score
+              <input id="score" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required />
+            </label>
+            <div class="form-actions">
+              <button class="btn" id="btn-score" type="submit">Add Score</button>
+              <button class="btn danger" id="btn-delete" type="button" style="display:none;" title="Delete team score">Delete Score</button>
+              <button class="btn cancel" id="btn-clear" type="button" title="Clear input">Clear</button>
             </div>
-
-            <div class="toast" id="toast"></div>
           </form>
         </div>
       </section>
 
-      <section class="card">
+      <section class="card leaderboard">
         <div class="card-h">
-          <h2 id="lb-title">Leaderboard - Event 1</h2>
-          <div class="pill" style="padding:6px 10px">
-            <span id="count">0 participants</span>
-          </div>
+          <h2>Leaderboard</h2>
+          <button class="btn secondary" id="refresh" type="button" style="min-height:38px; padding:8px 12px; font-size:12px;">Sync</button>
         </div>
-        <div style="overflow:auto; max-height: calc(100vh - 140px);">
-          <table>
-            <thead>
-              <tr>
-                <th class="c-r">Rank</th>
-                <th>Participant</th>
-                <th class="c-s" style="text-align:right">Score</th>
-              </tr>
-            </thead>
-            <tbody id="tbody">
-              <tr><td colspan="3" class="empty">Loading…</td></tr>
-            </tbody>
-          </table>
+        <div class="lb-scroll">
+          <ul class="board" id="board">
+            <li class="empty">Loading…</li>
+          </ul>
         </div>
       </section>
     </main>
   </div>
 
+  <div id="toast"><div class="toast-box" id="toast-box" role="status" aria-live="polite"></div></div>
+
   <script>
-    const el = (id) => document.getElementById(id);
-    const dot = el("dot");
-    const statusEl = el("status");
-    const toast = el("toast");
-    const tbody = el("tbody");
-    const count = el("count");
-    const lbTitle = el("lb-title");
+    (function () {
+      "use strict";
 
-    const eventSel = el("event");
-    const scoreInput = el("score");
-    const userInput = el("username");
-    const refreshBtn = el("refresh");
-    const form = el("form");
+      var $ = function (id) { return document.getElementById(id); };
+      var dot = $("dot"), statusEl = $("status"), boardEl = $("board"),
+          countEl = $("count"), eventName = $("event-name"), eventSub = $("event-sub"), eventIdEl = $("event-id"),
+          usernameInput = $("username"), scoreInput = $("score"), btnScore = $("btn-score"), btnDelete = $("btn-delete"),
+          editHint = $("edit-hint"), editHintText = $("edit-hint-text"), formHeading = $("form-heading");
 
-    let ws = null;
-    let reconnTimer = null;
+      var ws = null;
+      var reconnTimer = null;
+      var toastTimer = null;
+      var assignedEvent = null;
+      var meta = null;
+      var currentRows = [];
+      var selectedUser = null;
+      var awaitingEcho = false;
+      var echoTimer = null;
+      var mutation = null;
 
-    function setStatus(ok, text) {
-      dot.classList.toggle("ok", !!ok);
-      statusEl.textContent = text;
-    }
-
-    function showToast(kind, text) {
-      toast.className = "toast show " + (kind || "");
-      toast.textContent = text;
-    }
-
-    function escHtml(s) {
-      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-    }
-
-    function renderRows(data) {
-      count.textContent = `${data.length} participant${data.length !== 1 ? "s" : ""}`;
-      if (!data.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="empty">No scores yet.</td></tr>`;
-        return;
+      function escHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
-      tbody.innerHTML = data.map((entry, i) => {
-        const rank = i + 1;
-        return `<tr>
-          <td class="rank">${rank}</td>
-          <td class="user">${escHtml(entry.username)}</td>
-          <td class="score">${Number(entry.score).toLocaleString()}</td>
-        </tr>`;
-      }).join("");
-    }
 
-    function connectWs(room) {
-      if (ws) { ws.onclose = null; ws.close(); }
-      clearTimeout(reconnTimer);
-      renderRows([]);
-      lbTitle.textContent = `Leaderboard — Event ${room}`;
-      setStatus(false, "Connecting…");
+      function setStatus(ok, text) {
+        dot.classList.toggle("ok", !!ok);
+        statusEl.textContent = text;
+      }
 
-      const proto = location.protocol === "https:" ? "wss" : "ws";
-      ws = new WebSocket(`${proto}://${location.host}/ws/${encodeURIComponent(room)}`);
+      function showToast(text, kind) {
+        var box = $("toast-box");
+        box.textContent = text;
+        box.className = "toast-box show " + (kind || "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          box.className = "toast-box";
+        }, 3200);
+      }
 
-      ws.onopen = () => setStatus(true, "Live");
+      function renderRows(data) {
+        currentRows = data || [];
+        countEl.textContent = currentRows.length;
+        if (!currentRows.length) {
+          boardEl.innerHTML = '<li class="empty">No scores yet.<br />Use the form above to add the first team.</li>';
+          return;
+        }
+        var html = currentRows.map(function (entry, i) {
+          var rank = i + 1;
+          var rankCls = rank <= 3 ? " rank-" + rank : "";
+          var sel = selectedUser === entry.username ? " selected" : "";
+          return '<li class="row' + sel + '" data-user="' + escHtml(entry.username) + '">' +
+            '<span class="rank' + rankCls + '">' + rank + '</span>' +
+            '<div class="user-col">' +
+              '<span class="user-name">' + escHtml(entry.username) + '</span>' +
+            '</div>' +
+            '<div class="score-col">' +
+              '<span class="row-tap-hint">Tap to edit</span>' +
+              '<span class="score-val">' + Number(entry.score).toLocaleString() + '</span>' +
+            '</div>' +
+          '</li>';
+        }).join("");
+        boardEl.innerHTML = html;
+      }
 
-      ws.onmessage = (e) => {
-        try {
-          const msg = JSON.parse(e.data);
-          if (msg.type === "update") renderRows(msg.data || []);
-        } catch {}
-      };
+      function selectEntryForEdit(username) {
+        var entry = currentRows.find(function (e) { return e.username === username; });
+        if (!entry) return;
 
-      ws.onclose = () => {
-        setStatus(false, "Reconnecting…");
-        reconnTimer = setTimeout(() => connectWs(room), 1500);
-      };
+        selectedUser = entry.username;
+        usernameInput.value = entry.username;
+        scoreInput.value = entry.score;
 
-      ws.onerror = () => ws.close();
-    }
+        btnScore.textContent = "Update Score";
+        btnDelete.style.display = "inline-flex";
+        editHintText.textContent = "Editing team: " + entry.username;
+        editHint.classList.add("show");
+        formHeading.textContent = "Update Score";
 
-    async function submitUpdate(payload) {
-      setStatus(true, "Submitting…");
-      try {
-        const res = await fetch("/moderator/update", {
+        renderRows(currentRows);
+
+        scoreInput.focus();
+        if (scoreInput.setSelectionRange) scoreInput.setSelectionRange(0, scoreInput.value.length);
+
+        if (window.innerWidth < 900) {
+          $("form-score").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function clearForm() {
+        selectedUser = null;
+        usernameInput.value = "";
+        scoreInput.value = "";
+        btnScore.textContent = "Add Score";
+        btnDelete.style.display = "none";
+        editHint.classList.remove("show");
+        formHeading.textContent = "Add / Update Score";
+        renderRows(currentRows);
+      }
+
+      $("btn-clear").addEventListener("click", clearForm);
+      $("btn-cancel-edit").addEventListener("click", clearForm);
+
+      btnDelete.addEventListener("click", function () {
+        if (awaitingEcho) return;
+        var uname = (selectedUser || usernameInput.value).trim();
+        if (!uname) { showToast("No team selected to delete.", "err"); return; }
+        if (!confirm("Are you sure you want to delete the score for team \"" + uname + "\"?")) return;
+
+        var payload = { username: uname, event_id: Number(assignedEvent) };
+        btnDelete.disabled = true;
+        btnScore.disabled = true;
+
+        awaitingEcho = true;
+        mutation = {
+          desired: function (data) {
+            return !data.some(function (u) { return u.username === uname; });
+          }
+        };
+        clearTimeout(echoTimer);
+        echoTimer = setTimeout(function () {
+          awaitingEcho = false;
+          mutation = null;
+          btnDelete.disabled = false;
+          btnScore.disabled = false;
+          showToast("Delete sent. Syncing…", "err");
+          connect();
+        }, 4000);
+
+        fetch("/moderator/delete", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
+        }).then(function (res) {
+          if (res.status === 401 || res.status === 403) {
+            location.assign("/login?next=/moderator");
+            throw new Error("Session ended: sign in again.");
+          }
+          if (!res.ok) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              throw new Error(body.detail || "Delete failed");
+            });
+          }
+          return res.json();
+        }).then(function (json) {
+          if (json.status !== "ok") throw new Error("Server rejected delete");
+          showToast("Deleted score for '" + uname + "'.", "ok");
+          clearForm();
+        }).catch(function (err) {
+          clearTimeout(echoTimer);
+          awaitingEcho = false;
+          mutation = null;
+          showToast(err.message, "err");
+        }).finally(function () {
+          btnDelete.disabled = false;
+          btnScore.disabled = false;
         });
-        if (!res.ok) throw new Error(await res.text());
-        const json = await res.json();
-        showToast("ok", `OK: ${json.username} • Event ${json.event_id} → ${json.score}`);
-        setStatus(true, "Updated");
-      } catch (e) {
-        setStatus(false, "Update failed");
-        showToast("err", `Update failed.\n\n${e}`);
-        throw e;
-      }
-    }
+      });
 
-    eventSel.addEventListener("change", () => {
-      connectWs(eventSel.value);
-    });
+      boardEl.addEventListener("click", function (e) {
+        var row = e.target.closest(".row");
+        if (!row) return;
 
-    refreshBtn.addEventListener("click", () => connectWs(eventSel.value));
+        var user = row.dataset.user;
+        if (selectedUser === user) {
+          clearForm();
+        } else {
+          selectEntryForEdit(user);
+        }
+      });
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      toast.className = "toast";
-
-      const payload = {
-        username: userInput.value.trim(),
-        event_id: Number(eventSel.value),
-        score: Number(scoreInput.value),
-      };
-
-      if (!payload.username) {
-        showToast("err", "Username is required.");
-        return;
-      }
-      if (!Number.isFinite(payload.event_id) || payload.event_id < 1 || payload.event_id > 10) {
-        showToast("err", "Event must be 1..10.");
-        return;
-      }
-      if (!Number.isFinite(payload.score) || payload.score < 0) {
-        showToast("err", "Score must be a non-negative integer.");
-        return;
+      function postJson(path, payload) {
+        awaitingEcho = true;
+        return fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).then(function (res) {
+          if (res.status === 401 || res.status === 403) {
+            location.assign("/login?next=/moderator");
+            throw new Error("Session ended: sign in again.");
+          }
+          if (!res.ok) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              throw new Error(body.detail || "Request failed");
+            });
+          }
+          return res.json();
+        });
       }
 
-      try {
-        await submitUpdate(payload);
-        connectWs(String(payload.event_id));
-      } catch {}
-    });
+      function doMutation(path, payload, desired) {
+        if (awaitingEcho) return;
+        awaitingEcho = true;
+        mutation = { desired: desired };
+        clearTimeout(echoTimer);
+        echoTimer = setTimeout(function () {
+          awaitingEcho = false;
+          mutation = null;
+          showToast("Update sent but no confirmation received. Syncing…", "err");
+          connect();
+        }, 4000);
 
-    // boot
-    connectWs(eventSel.value);
+        fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).then(function (res) {
+          if (res.status === 401 || res.status === 403) {
+            location.assign("/login?next=/moderator");
+            throw new Error("Session ended: sign in again.");
+          }
+          if (!res.ok) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              throw new Error(body.detail || "Request failed");
+            });
+          }
+          return res.json();
+        }).then(function (json) {
+          if (json.status !== "ok") throw new Error("Server rejected update");
+          showToast("Score for '" + payload.username + "' saved (" + payload.score + " pts).", "ok");
+          clearForm();
+        }).catch(function (err) {
+          clearTimeout(echoTimer);
+          awaitingEcho = false;
+          mutation = null;
+          showToast(err.message, "err");
+        });
+      }
+
+      $("form-score").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (awaitingEcho) return;
+        var uname = usernameInput.value.trim();
+        var scoreVal = Number(scoreInput.value);
+        if (!uname) { showToast("Enter a team / participant name.", "err"); return; }
+        if (!Number.isInteger(scoreVal) || scoreVal < 0) { showToast("Enter a valid score (whole number, 0+).", "err"); return; }
+
+        var payload = { username: uname, event_id: Number(assignedEvent), score: scoreVal };
+        btnScore.disabled = true;
+        doMutation("/moderator/update", payload, function (data) {
+          return data.some(function (u) { return u.username === uname && Number(u.score) === scoreVal; });
+        });
+
+        var btn = btnScore;
+        var t = setInterval(function () {
+          if (!awaitingEcho) { btn.disabled = false; clearInterval(t); }
+        }, 250);
+        setTimeout(function () { btn.disabled = false; }, 5000);
+      });
+
+      $("refresh").addEventListener("click", function () { connect(); });
+
+      $("logout").addEventListener("click", function () {
+        if (ws) { ws.onclose = null; ws.close(); }
+        fetch("/auth/logout", { method: "POST" })
+          .catch(function () {})
+          .finally(function () { location.assign("/login?next=/moderator"); });
+      });
+
+      function connect() {
+        if (ws) { ws.onclose = null; ws.close(); }
+        clearTimeout(reconnTimer);
+        if (!awaitingEcho) renderRows(currentRows);
+        setStatus(false, "Connecting…");
+
+        var proto = location.protocol === "https:" ? "wss" : "ws";
+        ws = new WebSocket(proto + "://" + location.host + "/ws/" + encodeURIComponent(assignedEvent) + "?client=moderator");
+
+        ws.onopen = function () { setStatus(true, "Live"); };
+
+        ws.onmessage = function (e) {
+          var msg;
+          try { msg = JSON.parse(e.data); } catch (err) { return; }
+          if (msg.type !== "update") return;
+          var data = msg.data || [];
+
+          if (awaitingEcho) {
+            if (mutation && mutation.desired(data)) {
+              awaitingEcho = false;
+              clearTimeout(echoTimer);
+              mutation = null;
+              renderRows(data);
+            } else {
+              return;
+            }
+            return;
+          }
+          renderRows(data);
+        };
+
+        ws.onclose = function () {
+          setStatus(false, "Reconnecting…");
+          reconnTimer = setTimeout(function () { connect(); }, 1500);
+        };
+
+        ws.onerror = function () { ws.close(); };
+      }
+
+      async function boot() {
+        var res = await fetch("/auth/me");
+        if (!res.ok) { location.assign("/login"); return; }
+        var user = await res.json();
+        if (user.role !== "moderator" || !user.event_id) { location.assign("/admin"); return; }
+        assignedEvent = String(user.event_id);
+        eventIdEl.textContent = assignedEvent;
+        eventName.textContent = "Event " + assignedEvent;
+        eventSub.textContent = "Event " + assignedEvent;
+
+        try {
+          var er = await fetch("/api/events");
+          var evs = await er.json();
+          meta = evs.find(function (x) { return String(x.id) === assignedEvent; }) || null;
+          if (meta) {
+            eventName.textContent = meta.name;
+            eventSub.textContent = meta.description || ("Event " + assignedEvent);
+            document.title = meta.name + " - TAMS Moderator";
+          }
+        } catch (err) {}
+        connect();
+      }
+
+      setInterval(async function () {
+        try {
+          var r = await fetch("/auth/me");
+          if (!r.ok) { location.assign("/login"); return; }
+          var u = await r.json();
+          if (u.role !== "moderator") location.assign("/login");
+        } catch (err) {}
+      }, 4000);
+
+      boot().catch(function () { setStatus(false, "Auth failed"); });
+    })();
   </script>
 </body>
 </html>
-
