@@ -27,9 +27,8 @@ class User(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     username: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    role: Mapped[str] = mapped_column(String(20), nullable=False)  # admin | moderator | gridboard
+    role: Mapped[str] = mapped_column(String(20), nullable=False)  # admin | moderator
     event_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    gridboard_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
 
@@ -43,13 +42,6 @@ class Gridboard(Base):
     last_seen: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
-class AppSetting(Base):
-    __tablename__ = "app_settings"
-
-    key: Mapped[str] = mapped_column(String(50), primary_key=True)
-    value: Mapped[str] = mapped_column(String(255), nullable=False)
-
-
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 
@@ -61,4 +53,3 @@ class AuditLog(Base):
     target_username: Mapped[str | None] = mapped_column(String(100), nullable=True)
     old_value: Mapped[str | None] = mapped_column(String(255), nullable=True)
     new_value: Mapped[str | None] = mapped_column(String(255), nullable=True)
-

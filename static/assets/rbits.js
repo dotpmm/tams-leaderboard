@@ -1,33 +1,8 @@
-/* ============================================================================
- * RBits — React Bits backgrounds, ported to vanilla WebGL (no dependencies).
- *
- * Five fullscreen, time-based effects that animate on their own (no mouse
- * needed — perfect for unattended gridboards):
- *
- *   1. liquid-ether  -> WebGL2 fluid simulation (auto-wandering force cursor)
- *   2. prism         -> raymarched iridescent prism (slow auto-rotation)
- *   3. silk          -> flowing liquid-silk pattern (single accent color)
- *   4. side-rays     -> volumetric rays sweeping from a corner
- *   5. light-rays    -> god-ray beam falling from above
- *
- * API:
- *   RBits.start(el, name, opts)  -> creates/mounts the effect (no-op + update
- *                                   if the same effect is already running)
- *   RBits.stop(el)               -> tears down whatever is mounted in el
- *
- * opts: { accent: "#hex", mobile: bool, reducedMotion: bool, colors: [..],
- *         mode: string }
- *
- * Behaviour: pauses when the tab is hidden or the element is off-screen,
- * respects prefers-reduced-motion (falls back to a CSS gradient), scales the
- * render resolution down on mobile, and caps devicePixelRatio.
- * ========================================================================== */
 (function () {
   "use strict";
 
   var RBits = window.RBits || (window.RBits = {});
 
-  /* ----------------------------- GL helpers ------------------------------ */
   function getGL(canvas, requireWebGL2) {
     var attrs = {
       alpha: true, antialias: false, depth: false, stencil: false,
@@ -128,7 +103,6 @@
     return (typeof window !== "undefined") && window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
   }
 
-  /* ------------------------- CSS gradient fallback ------------------------ */
   function setFallback(el, opts) {
     var accent = hexToRgb(opts && opts.accent);
     var r = Math.round(accent[0] * 255), g = Math.round(accent[1] * 255), b = Math.round(accent[2] * 255);
@@ -145,7 +119,6 @@
     el.insertBefore(div, el.firstChild);
   }
 
-  /* ------------------------------ session mgr ---------------------------- */
   var sessions = new WeakMap();
 
   function stop(el) {
@@ -242,9 +215,6 @@
   RBits.start = start;
   RBits.stop = stop;
 
-  /* =========================================================================
-   * 1. SILK — flowing liquid pattern (WebGL1)
-   * ======================================================================= */
   var SILK_FRAG = [
     "precision highp float;",
     "uniform float iTime;",
