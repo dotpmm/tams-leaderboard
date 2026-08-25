@@ -161,19 +161,6 @@ async def delete_score_with_audit(
     return True
 
 
-async def upsert_score(db: AsyncSession, username: str, event_id: int, score: int) -> None:
-    stmt = (
-        pg_insert(Score)
-        .values(username=username, event_id=event_id, score=score)
-        .on_conflict_do_update(
-            constraint="uq_user_event",
-            set_={"score": score},
-        )
-    )
-    await db.execute(stmt)
-    await db.commit()
-
-
 async def get_user_by_username(db: AsyncSession, username: str) -> User | None:
     return await db.scalar(select(User).where(User.username == username))
 
@@ -187,45 +174,6 @@ async def ensure_admin(db: AsyncSession, username: str, password: str) -> None:
     if existing is None:
         db.add(User(username=username, password_hash=hash_password(password), role="admin"))
         await db.commit()
-
-
-async def ensure_event_moderators(db: AsyncSession, seed: list[tuple[str, str, int]]) -> list[str]:
-    created: list[str] = []
-    for username, password, event_id in seed:
-        if await get_user_by_username(db, username):
-            continue
-        db.add(
-            User(
-                username=username,
-                password_hash=hash_password(password),
-                role="moderator",
-                event_id=event_id,
-            )
-        )
-        created.append(username)
-    if created:
-        await db.commit()
-    return created
-
-
-async def ensure_gridboards(db: AsyncSession, seed: list[tuple[str, str, int]]) -> list[str]:
-    created: list[str] = []
-    for username, password, gridboard_id in seed:
-        if await get_user_by_username(db, username):
-            continue
-        db.add(
-            User(
-                username=username,
-                password_hash=hash_password(password),
-                role="gridboard",
-                gridboard_id=gridboard_id,
-            )
-        )
-        created.append(username)
-        await gridboard_state(db, gridboard_id)
-    if created:
-        await db.commit()
-    return created
 
 
 async def create_gridboard_account(db: AsyncSession, username: str, password: str, gridboard_id: int) -> User:

@@ -3,6 +3,8 @@ import base64
 import json
 import logging
 import os
+import time
+from collections import defaultdict
 from contextlib import asynccontextmanager
 
 import itsdangerous
@@ -13,7 +15,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import crud, schemas
-from .config import ADMIN_PASSWORD, ADMIN_USERNAME, EVENT_COUNT, NODE_ID, SESSION_HTTPS_ONLY, SESSION_SECRET
+from .config import ADMIN_PASSWORD, ADMIN_USERNAME, EVENT_COUNT, NODE_ID, SESSION_HTTPS_ONLY, SESSION_SECRET, VALID_ROOMS
 from .events_config import get_event_metadata
 from .db import (
     AsyncSessionLocal,
@@ -29,20 +31,33 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-VALID_ROOMS = [str(i) for i in range(1, EVENT_COUNT + 1)] + ["gridboard"]
-# ^^^ /ws subscribers list
-
-FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "frontend")
+PROJECT_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+FRONTEND_DIR = os.path.join(PROJECT_ROOT, "frontend")
+STATIC_DIR = os.path.join(PROJECT_ROOT, "static")
 FRONTEND = os.path.join(FRONTEND_DIR, "index.html")
 GRIDBOARD_FRONTEND = os.path.join(FRONTEND_DIR, "gridboard.html")
 MOD_FRONTEND = os.path.join(FRONTEND_DIR, "moderator.html")
 LOGIN_FRONTEND = os.path.join(FRONTEND_DIR, "mod.html")
 ADMIN_FRONTEND = os.path.join(FRONTEND_DIR, "admin.html")
-GRIDBOARD_COUNT = int(os.getenv("GRIDBOARD_COUNT", "20"))
 HEADER_TEXT_KEY = "header_text"
 DEFAULT_HEADER_TEXT = "LEADERBOARD : TAMS 2026"
 
 _session_signer = itsdangerous.TimestampSigner(str(SESSION_SECRET))
+
+_LOGIN_MAX_ATTEMPTS = 8
+_LOGIN_WINDOW_SECONDS = 60.0
+_login_attempts: dict[str, list[float]] = defaultdict(list)
+
+
+def _check_login_rate(key: str) -> bool:
+    now = time.monotonic()
+    attempts = [t for t in _login_attempts[key] if now - t < _LOGIN_WINDOW_SECONDS]
+    _login_attempts[key] = attempts
+    return len(attempts) < _LOGIN_MAX_ATTEMPTS
+
+
+def _record_failed_login(key: str) -> None:
+    _login_attempts[key].append(time.monotonic())
 
 
 def websocket_user_id(websocket: WebSocket) -> int | None:
@@ -136,7 +151,7 @@ manager = ConnectionManager()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Starting TAMS Leaderboard node: %s", NODE_ID) # i dont think so we need multiple nodes...1VM can very well handle 5k conns load
+    logger.info("Starting TAMS Leaderboard node: %s", NODE_ID)
     await init_db()
     async with AsyncSessionLocal() as db:
         if ADMIN_USERNAME and ADMIN_PASSWORD:
@@ -160,7 +175,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="TAMS Leaderboard", version="2.8.0", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=SESSION_HTTPS_ONLY, same_site="lax")
 
-STATIC_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "static"))
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    return response
+
 try:
     os.makedirs(os.path.join(STATIC_DIR, "events"), exist_ok=True)
 except Exception as e:
@@ -248,12 +271,16 @@ async def connections(_=Depends(require_admin)):
 
 
 @app.post("/login")
-@app.post("/auth/login")
 async def login(body: schemas.LoginRequest, request: Request, db: AsyncSession = Depends(get_db)):
     require_same_origin(request)
+    rate_key = f"{body.username.lower()}|{request.client.host if request.client else '?'}"
+    if not _check_login_rate(rate_key):
+        raise HTTPException(status_code=429, detail="Too many attempts. Try again shortly.")
     user = await crud.get_user_by_username(db, body.username)
     if user is None or not user.active or not crud.verify_password(body.password, user.password_hash):
+        _record_failed_login(rate_key)
         raise HTTPException(status_code=401, detail="Invalid username or password")
+    _login_attempts.pop(rate_key, None)
     request.session.clear()
     request.session["user_id"] = user.id
     return user_summary(user)

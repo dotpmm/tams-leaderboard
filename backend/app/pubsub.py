@@ -9,13 +9,11 @@ from typing import Any
 
 import redis.asyncio as aioredis
 
-from .config import EVENT_COUNT, REDIS_CHANNEL, REDIS_URL
+from .config import EVENT_COUNT, REDIS_CHANNEL, REDIS_URL, VALID_ROOMS
 
 logger = logging.getLogger(__name__)
 
 _client: aioredis.Redis | None = None
-
-VALID_ROOMS = [str(i) for i in range(1, EVENT_COUNT + 1)] + ["gridboard"]
 
 
 class LeaderboardCache:
@@ -29,7 +27,6 @@ class LeaderboardCache:
         return self._data.get(room, [])
 
     def all_events(self) -> dict[str, list[dict[str, Any]]]:
-        # idk if u want it this way, or u want a combined leaderboard , lmk
         return {str(i): self._data.get(str(i), []) for i in range(1, EVENT_COUNT + 1)}
 
 

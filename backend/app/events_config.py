@@ -4,7 +4,7 @@ from typing import Any
 
 _EVENTS_FILE = os.path.normpath(
     os.path.join(os.path.dirname(__file__), "..", "..", "static", "events", "events.json")
-) #                                        ^ cd .. cd .. cd ahh lmao
+)
 
 
 def _load_config() -> dict[int, dict[str, Any]]:
@@ -31,7 +31,7 @@ def get_event_metadata(event_id: int) -> dict[str, Any]:
         "slug": config.get("slug", f"event-{event_id}"),
         "category": config.get("category", ""),
         "team_size": config.get("team_size", ""),
-        "poster": config.get("poster", f"/static/events/event-{event_id:02d}.png"),
+        "poster": config.get("poster", f"/static/events/{event_id:02d}.webp"),
         "description": config.get("description", f"Event {event_id}"),
         "accent": config.get("accent", "#3b82f6"),
     }

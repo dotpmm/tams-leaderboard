@@ -7,7 +7,6 @@ from sqlalchemy.orm import DeclarativeBase
 from .config import DATABASE_URL
 
 
-# josh, lmk DO specific configs for this
 engine = create_async_engine(
     DATABASE_URL,
     pool_size=10,

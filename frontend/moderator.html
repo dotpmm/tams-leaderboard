@@ -571,26 +571,6 @@
         }
       });
 
-      function postJson(path, payload) {
-        awaitingEcho = true;
-        return fetch(path, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }).then(function (res) {
-          if (res.status === 401 || res.status === 403) {
-            location.assign("/login?next=/moderator");
-            throw new Error("Session ended: sign in again.");
-          }
-          if (!res.ok) {
-            return res.json().catch(function () { return {}; }).then(function (body) {
-              throw new Error(body.detail || "Request failed");
-            });
-          }
-          return res.json();
-        });
-      }
-
       function doMutation(path, payload, desired) {
         if (awaitingEcho) return;
         awaitingEcho = true;

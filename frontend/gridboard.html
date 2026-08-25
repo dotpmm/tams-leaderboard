@@ -530,7 +530,7 @@
       return eventsMetaMap[String(id)] || {
         id: Number(id),
         name: `Event ${id}`,
-        poster: `/static/events/event-${String(id).padStart(2, '0')}.png`,
+        poster: `/static/events/${String(id).padStart(2, '0')}.webp`,
         description: `Event ${id} Competition`,
         accent: '#FF6015'
       };
@@ -574,7 +574,7 @@
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
-    const POSTER_FALLBACK = '/static/events/_placeholder.svg';
+    const POSTER_FALLBACK = '/static/assets/tams-mode.png';
     function posterTag(meta) {
       return `<img src="${escHtml(meta.poster)}" class="poster-img" alt="${escHtml(meta.name)}" loading="eager" onerror="this.onerror=null;this.src='${POSTER_FALLBACK}';" />`;
     }
