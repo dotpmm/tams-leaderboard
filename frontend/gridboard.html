@@ -489,7 +489,7 @@
 
     <footer id="footer">
       <img src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
-      <img src="/static/assets/ola.png" alt="Ola Krutrim" />
+      <img src="/static/assets/ola.webp" alt="Ola Krutrim" />
     </footer>
   </div>
 
@@ -897,7 +897,7 @@
         const r = await fetch('/auth/me');
         if (!r.ok) return false;
         const user = await r.json();
-        return user.role === 'gridboard';
+        return user.role === 'gridboard' && user.gridboard_id === boardId;
       } catch { return false; }
     }
 
