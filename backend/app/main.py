@@ -174,6 +174,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="TAMS Leaderboard", version="2.8.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=SESSION_HTTPS_ONLY, same_site="lax")
+logger.info("Session config: https_only=%s secret_len=%d", SESSION_HTTPS_ONLY, len(str(SESSION_SECRET)))
 
 
 @app.middleware("http")
@@ -222,6 +223,7 @@ async def require_admin(user=Depends(current_user)):
 def require_same_origin(request: Request) -> None:
     origin = request.headers.get("origin")
     if origin and origin != f"{request.url.scheme}://{request.headers.get('host')}":
+        logger.warning("Rejected cross-site request: origin=%s expected=%s", origin, f"{request.url.scheme}://{request.headers.get('host')}")
         raise HTTPException(status_code=403, detail="Cross-site request rejected")
 
 
@@ -280,14 +282,17 @@ async def login(body: schemas.LoginRequest, request: Request, db: AsyncSession =
     require_same_origin(request)
     rate_key = f"{body.username.lower()}|{request.client.host if request.client else '?'}"
     if not _check_login_rate(rate_key):
+        logger.warning("Rate limited login: user=%s ip=%s", body.username, request.client.host if request.client else "?")
         raise HTTPException(status_code=429, detail="Too many attempts. Try again shortly.")
     user = await crud.get_user_by_username(db, body.username)
     if user is None or not user.active or not crud.verify_password(body.password, user.password_hash):
         _record_failed_login(rate_key)
+        logger.warning("Failed login: user=%s ip=%s", body.username, request.client.host if request.client else "?")
         raise HTTPException(status_code=401, detail="Invalid username or password")
     _login_attempts.pop(rate_key, None)
     request.session.clear()
     request.session["user_id"] = user.id
+    logger.info("Login success: user=%s role=%s ip=%s", user.username, user.role, request.client.host if request.client else "?")
     return user_summary(user)
 
 
