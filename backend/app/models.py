@@ -31,6 +31,7 @@ class User(Base):
     event_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    gridboard_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class Gridboard(Base):

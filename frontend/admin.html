@@ -408,6 +408,10 @@
       else stopPolling();
     }
 
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
     async function loadStats() {
       try {
         const counts = await api('/connections');
@@ -429,12 +433,12 @@
         }
         tbody.innerHTML = logs.map(l => {
           const dt = new Date(l.timestamp).toLocaleTimeString();
-          const changeStr = (l.old_value || l.new_value) ? `${l.old_value || 'None'} → ${l.new_value || ''}` : '-';
+          const changeStr = (l.old_value || l.new_value) ? `${escHtml(l.old_value || 'None')} → ${escHtml(l.new_value || '')}` : '-';
           return `<tr>
             <td data-label="Time">${dt}</td>
-            <td data-label="Moderator"><b>${l.moderator_username}</b></td>
-            <td data-label="Action">${l.action}</td>
-            <td data-label="Target / Team">${l.target_username || '-'}</td>
+            <td data-label="Moderator"><b>${escHtml(l.moderator_username)}</b></td>
+            <td data-label="Action">${escHtml(l.action)}</td>
+            <td data-label="Target / Team">${escHtml(l.target_username) || '-'}</td>
             <td data-label="Event">${l.event_id ? 'Event ' + l.event_id : '-'}</td>
             <td data-label="Details">${changeStr}</td>
           </tr>`;
@@ -462,7 +466,7 @@
       const mods = await api('/admin/moderators');
       const tbody = document.getElementById('moderators-table');
       tbody.innerHTML = mods.length ? mods.map(m => `<tr>
-        <td data-label="Username"><b>${m.username}</b></td>
+        <td data-label="Username"><b>${escHtml(m.username)}</b></td>
         <td data-label="Assigned Event">Event ${m.event_id}</td>
         <td data-label="Status">${m.active ? '<span class="mod-status active">Active</span>' : '<span class="mod-status suspended">Suspended</span>'}</td>
         <td data-label="Actions">
@@ -685,10 +689,10 @@
         return;
       }
       const events = await api('/api/events');
-      document.getElementById('mod-event').innerHTML = events.map(x => `<option value="${x.id}">${x.name}</option>`).join('');
-      document.getElementById('gb-event').innerHTML = events.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
-      document.getElementById('gb-trailer-event').innerHTML = events.filter(e => TRAILER_EVENT_IDS.includes(e.id)).map(e => `<option value="${e.id}">${e.name}</option>`).join('');
-      document.getElementById('gb-events').innerHTML = events.map(e => `<label><input type="checkbox" value="${e.id}"> ${e.name}</label>`).join('');
+      document.getElementById('mod-event').innerHTML = events.map(x => `<option value="${x.id}">${escHtml(x.name)}</option>`).join('');
+      document.getElementById('gb-event').innerHTML = events.map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('');
+      document.getElementById('gb-trailer-event').innerHTML = events.filter(e => TRAILER_EVENT_IDS.includes(e.id)).map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('');
+      document.getElementById('gb-events').innerHTML = events.map(e => `<label><input type="checkbox" value="${e.id}"> ${escHtml(e.name)}</label>`).join('');
 
       await loadHeaderSetting();
       await loadModerators(events);

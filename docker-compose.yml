@@ -5,8 +5,7 @@ services:
       POSTGRES_USER: tams
       POSTGRES_PASSWORD: tams
       POSTGRES_DB: leaderboard
-    ports:
-      - "127.0.0.1:5432:5432"
+    restart: unless-stopped
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -16,8 +15,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "127.0.0.1:6379:6379"
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -29,12 +27,13 @@ services:
       DATABASE_URL: postgresql+asyncpg://tams:tams@postgres:5432/leaderboard
       REDIS_URL: redis://redis:6379
       NODE_ID: local
+      EVENT_COUNT: ${EVENT_COUNT:-21}
       SESSION_SECRET: "${SESSION_SECRET:?Set SESSION_SECRET in .env}"
       ADMIN_USERNAME: "${ADMIN_USERNAME:?Set ADMIN_USERNAME in .env}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}"
-      SESSION_HTTPS_ONLY: "${SESSION_HTTPS_ONLY:-False}"
     ports:
       - "8000:8000"
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
