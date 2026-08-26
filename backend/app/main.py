@@ -196,7 +196,10 @@ if os.path.exists(STATIC_DIR):
 
 
 def user_summary(user) -> dict:
-    return {"id": user.id, "username": user.username, "role": user.role, "event_id": user.event_id}
+    d = {"id": user.id, "username": user.username, "role": user.role, "event_id": user.event_id}
+    if hasattr(user, "gridboard_id"):
+        d["gridboard_id"] = user.gridboard_id
+    return d
 
 
 async def current_user(request: Request, db: AsyncSession = Depends(get_db)):
