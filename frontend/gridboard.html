@@ -399,18 +399,18 @@
 
     ::-webkit-scrollbar { display: none; }
 
-    #gate {
+    #connect-screen {
       position: fixed;
       inset: 0;
       z-index: 50;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       background: rgba(0, 0, 0, 0.82);
       backdrop-filter: blur(10px);
     }
-    #gate.show { display: flex; }
-    .gate-panel {
+    #connect-screen.hidden { display: none; }
+    .connect-panel {
       width: min(92vw, 380px);
       padding: 28px;
       border-radius: 18px;
@@ -418,7 +418,7 @@
       border: 1px solid var(--border-strong);
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
     }
-    .gate-panel h1 {
+    .connect-panel h1 {
       font-family: var(--font-display);
       font-size: 20px;
       font-weight: 700;
@@ -426,10 +426,10 @@
       text-transform: uppercase;
       margin-bottom: 6px;
     }
-    .gate-panel p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 18px; }
-    .gate-form { display: grid; gap: 12px; }
-    .gate-form label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
-    .gate-form input {
+    .connect-panel p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 18px; }
+    .connect-form { display: grid; gap: 12px; }
+    .connect-form label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .connect-form input {
       padding: 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -438,8 +438,8 @@
       font: inherit;
       font-size: 16px;
     }
-    .gate-form input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
-    .gate-form button {
+    .connect-form input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+    .connect-form button {
       padding: 12px;
       border: 0;
       border-radius: 10px;
@@ -448,7 +448,7 @@
       font: 700 14px Inter, sans-serif;
       cursor: pointer;
     }
-    .gate-err { min-height: 18px; color: var(--red); font-size: 13px; }
+    .connect-err { min-height: 18px; color: var(--red); font-size: 13px; }
 
     @media (max-width: 720px) {
       .single-split { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
@@ -493,15 +493,14 @@
     </footer>
   </div>
 
-  <div id="gate">
-    <div class="gate-panel">
-      <h1>Gridboard Access</h1>
-      <p id="gate-msg">This screen is locked. Sign in with its gridboard credentials.</p>
-      <form class="gate-form" id="gate-form">
-        <label>Username<input id="gate-user" autocomplete="username" required></label>
-        <label>Password<input id="gate-pass" type="password" autocomplete="current-password" required></label>
-        <button type="submit" id="gate-btn">Unlock</button>
-        <div class="gate-err" id="gate-err" role="alert"></div>
+  <div id="connect-screen">
+    <div class="connect-panel">
+      <h1>Gridboard</h1>
+      <p>Enter a display name for this screen.</p>
+      <form class="connect-form" id="connect-form">
+        <label>Gridboard Name<input id="connect-name" maxlength="200" required placeholder="e.g. F Block Corner Room"></label>
+        <button type="submit" id="connect-btn">Connect</button>
+        <div class="connect-err" id="connect-err" role="alert"></div>
       </form>
     </div>
   </div>
@@ -564,7 +563,8 @@
     setInterval(tickClock, 1000);
 
     const stageEl = document.getElementById('stage-screen');
-    const boardId = Number(new URLSearchParams(location.search).get('board') || 1);
+    let boardId = null;
+    let connectionId = null;
     let state = { mode: 'multi_leaderboard', config: { event_ids: [1, 2, 3, 4] } };
     let eventData = {};
     let lastSig = null;
@@ -676,7 +676,7 @@
               <div class="break-row">
                 <img src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
                 <div class="break-title">BREAK</div>
-                <img src="/static/assets/break.png" alt="Break" />
+                <img src="/static/assets/ola.webp" alt="Break" />
               </div>
               ${note ? `<div class="break-note">${escHtml(note)}</div>` : ''}
               <div class="countdown-pill">${backText}</div>
@@ -816,18 +816,18 @@
     }
     let pingTimer = null;
     let lastPongCheckSent = 0;
-    let lastAuthRecheck = 0;
     function stopHeartbeat() {
       if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
     }
 
     function connect() {
+      if (!boardId || !connectionId) return;
       if (ws) { ws.onclose = null; ws.close(); }
       clearTimeout(reconnTimer);
       setStatus(false, 'Connecting…');
 
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      ws = new WebSocket(`${proto}://${location.host}/ws/gridboard/${boardId}`);
+      ws = new WebSocket(`${proto}://${location.host}/ws/gridboard/${boardId}?conn=${encodeURIComponent(connectionId)}`);
 
       ws.onopen = () => { setStatus(true, 'Live'); lastWsActivity = Date.now(); console.info('gridboard: socket open'); };
 
@@ -858,17 +858,18 @@
       ws.onclose = (ev) => {
         console.warn('gridboard: socket closed code=' + ev.code + ' reason=' + (ev.reason || 'none') + ' clean=' + ev.wasClean);
         if (ev.code === 4001) {
-          showGate("Access denied: sign in with this gridboard credentials.");
-          setStatus(false, 'Locked');
+          clearStoredConnection();
+          showConnectScreen();
+          setStatus(false, 'Disconnected');
           stopHeartbeat();
           return;
         }
-        if (ev.code === 1006) {
-          const now = Date.now();
-          if (now - lastAuthRecheck > 4000) {
-            lastAuthRecheck = now;
-            checkAuth().then(ok => { if (!ok) showGate("Session expired: sign in with this gridboard credentials."); });
-          }
+        if (ev.code === 4002) {
+          clearStoredConnection();
+          showConnectScreen('This gridboard was disconnected by the administrator.');
+          setStatus(false, 'Disconnected');
+          stopHeartbeat();
+          return;
         }
         setStatus(false, 'Reconnecting…');
         clearTimeout(reconnTimer);
@@ -881,48 +882,77 @@
       pingTimer = startHeartbeat();
     }
 
-    function showGate(msg) {
-      if (msg) document.getElementById('gate-msg').textContent = msg;
-      document.getElementById('gate').classList.add('show');
+    function showConnectScreen(msg) {
+      const screen = document.getElementById('connect-screen');
+      const errEl = document.getElementById('connect-err');
+      screen.classList.remove('hidden');
+      if (msg) errEl.textContent = msg;
     }
 
-    function hideGate() {
-      document.getElementById('gate').classList.remove('show');
-      document.getElementById('gate-pass').value = '';
-      document.getElementById('gate-err').textContent = '';
+    function hideConnectScreen() {
+      document.getElementById('connect-screen').classList.add('hidden');
+      document.getElementById('connect-err').textContent = '';
     }
 
-    async function checkAuth() {
+    function storeConnection(gbId, connId) {
+      boardId = gbId;
+      connectionId = connId;
       try {
-        const r = await fetch('/auth/me');
-        if (!r.ok) return false;
-        const user = await r.json();
-        return user.role === 'gridboard' && user.gridboard_id === boardId;
-      } catch { return false; }
+        sessionStorage.setItem('gridboard_id', String(gbId));
+        sessionStorage.setItem('connection_id', connId);
+      } catch {}
     }
 
-    document.getElementById('gate-form').addEventListener('submit', async e => {
+    function clearStoredConnection() {
+      boardId = null;
+      connectionId = null;
+      try {
+        sessionStorage.removeItem('gridboard_id');
+        sessionStorage.removeItem('connection_id');
+      } catch {}
+    }
+
+    async function tryReconnect() {
+      try {
+        const gbId = sessionStorage.getItem('gridboard_id');
+        const connId = sessionStorage.getItem('connection_id');
+        if (!gbId || !connId) return false;
+        const r = await fetch(`/api/gridboard/status?conn=${encodeURIComponent(connId)}`);
+        if (!r.ok) { clearStoredConnection(); return false; }
+        const data = await r.json();
+        boardId = data.gridboard_id;
+        connectionId = connId;
+        state = { mode: data.mode, config: data.config };
+        return true;
+      } catch {
+        clearStoredConnection();
+        return false;
+      }
+    }
+
+    document.getElementById('connect-form').addEventListener('submit', async e => {
       e.preventDefault();
-      const err = document.getElementById('gate-err');
-      const btn = document.getElementById('gate-btn');
-      err.textContent = '';
+      const errEl = document.getElementById('connect-err');
+      const btn = document.getElementById('connect-btn');
+      const nameInput = document.getElementById('connect-name');
+      errEl.textContent = '';
+      const name = nameInput.value.trim();
+      if (!name) { errEl.textContent = 'Please enter a gridboard name.'; return; }
       btn.disabled = true;
       try {
-        const r = await fetch('/login', {
+        const r = await fetch('/api/gridboard/connect', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: document.getElementById('gate-user').value.trim(),
-            password: document.getElementById('gate-pass').value,
-          })
+          body: JSON.stringify({ display_name: name })
         });
         const body = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Sign-in failed');
-        if (body.role !== 'gridboard') throw new Error('These credentials are not a gridboard account');
-        hideGate();
-        boot();
+        if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Connection failed');
+        storeConnection(body.gridboard_id, body.connection_id);
+        state = { mode: body.mode, config: body.config };
+        hideConnectScreen();
+        connect();
       } catch (ex) {
-        err.textContent = ex.message;
+        errEl.textContent = ex.message;
       } finally {
         btn.disabled = false;
       }
@@ -938,19 +968,20 @@
     });
 
     async function boot() {
-      if (!Number.isInteger(boardId) || boardId < 1) {
-        setStatus(false, 'Invalid board');
-        return;
+      const restored = await tryReconnect();
+      if (restored) {
+        hideConnectScreen();
+        connect();
+        await loadEventsMeta();
+        setHeaderText(settings.header_text);
+        try { applyBackground(); } catch (err) { console.warn('gridboard: background failed', err); }
+      } else {
+        showConnectScreen();
+        setStatus(false, 'Ready');
+        await loadEventsMeta();
+        setHeaderText(settings.header_text);
+        try { applyBackground(); } catch (err) { console.warn('gridboard: background failed', err); }
       }
-      if (!(await checkAuth())) {
-        showGate();
-        setStatus(false, 'Locked');
-        return;
-      }
-      connect();
-      await loadEventsMeta();
-      setHeaderText(settings.header_text);
-      try { applyBackground(); } catch (err) { console.warn('gridboard: background failed', err); }
     }
 
     boot();

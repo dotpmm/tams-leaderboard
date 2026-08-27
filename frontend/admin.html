@@ -317,19 +317,6 @@
             <div class="board-grid" id="boards-grid"></div>
           </div>
         </section>
-
-        <section>
-          <div class="head">Add Gridboard Screen</div>
-          <div class="body">
-            <form id="form-add-gb">
-              <label>Board number<input id="ngb-id" type="number" min="1" required placeholder="21"></label>
-              <label>Username<input id="ngb-user" required pattern="[A-Za-z0-9_.-]+" placeholder="gridboard21"></label>
-              <label>Password<input id="ngb-pass" type="text" minlength="8" required placeholder="min 8 characters"></label>
-              <button>Create Gridboard Account</button>
-              <div class="notice" id="ngb-notice" role="alert"></div>
-            </form>
-          </div>
-        </section>
       </div>
 
       <div>
@@ -545,21 +532,44 @@
         title.textContent = 'ALL Gridboards Control (Bulk)';
         btnApply.textContent = 'Apply to ALL Gridboards';
       } else {
-        title.textContent = `Gridboard ${selectedBoardId} Control`;
-        btnApply.textContent = `Apply to Gridboard ${selectedBoardId}`;
+        const b = boardsList.find(x => x.id === selectedBoardId);
+        const name = b ? b.display_name : `Gridboard ${selectedBoardId}`;
+        title.textContent = `${name} Control`;
+        btnApply.textContent = `Apply to ${name}`;
+      }
+    }
+
+    async function disconnectBoard(id) {
+      const b = boardsList.find(x => x.id === id);
+      const name = b ? b.display_name : `Gridboard ${id}`;
+      if (!confirm(`Disconnect "${name}"? The screen will stop receiving updates.`)) return;
+      try {
+        await api(`/admin/gridboards/${id}/disconnect`, { method: 'DELETE' });
+        boardsList = await api('/admin/gridboards');
+        renderGbBoards();
+        if (selectedBoardId === id && boardsList.length) {
+          chooseGb(boardsList[0].id);
+        }
+      } catch (err) {
+        alert(err.message);
       }
     }
 
     function renderGbBoards() {
       const grid = document.getElementById('boards-grid');
+      if (!boardsList.length) {
+        grid.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:12px;text-align:center;">No gridboards connected yet. Open /gridboard on any device to register one.</div>';
+        return;
+      }
       grid.innerHTML = boardsList.map(b => {
         const cls = selectAllGridboards ? 'board-card all-selected' : (b.id === selectedBoardId ? 'board-card active' : 'board-card');
         return `<div class="${cls}" data-id="${b.id}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b>Gridboard ${b.id}</b>
+            <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80%;">${escHtml(b.display_name)}</b>
             <span class="status-dot ${b.connected ? 'online' : ''}"></span>
           </div>
           <span class="muted">${b.connected ? 'Connected' : 'Offline'}</span>
+          ${b.connected ? `<button class="icon-action off" data-disconnect="${b.id}" title="Disconnect" style="align-self:flex-end;margin-top:4px;" onclick="event.stopPropagation();disconnectBoard(${b.id})">⏻</button>` : ''}
         </div>`;
       }).join('');
     }
@@ -598,30 +608,6 @@
     document.getElementById('boards-grid').addEventListener('click', e => {
       const card = e.target.closest('.board-card');
       if (card && card.dataset.id) chooseGb(+card.dataset.id);
-    });
-
-    document.getElementById('form-add-gb').addEventListener('submit', async e => {
-      e.preventDefault();
-      const notice = document.getElementById('ngb-notice');
-      notice.className = 'notice';
-      try {
-        const user = await api('/admin/gridboards/accounts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: document.getElementById('ngb-user').value.trim(),
-            password: document.getElementById('ngb-pass').value,
-            gridboard_id: +document.getElementById('ngb-id').value
-          })
-        });
-        notice.textContent = `Gridboard account "${user.username}" created for board ${user.gridboard_id}. Sign in at /gridboard?board=${user.gridboard_id}.`;
-        e.target.reset();
-        boardsList = await api('/admin/gridboards');
-        renderGbBoards();
-      } catch (err) {
-        notice.className = 'notice err';
-        notice.textContent = err.message;
-      }
     });
 
     document.getElementById('gb-mode').addEventListener('change', gbFields);
@@ -674,7 +660,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        notice.textContent = selectAllGridboards ? 'Configuration applied to ALL gridboards.' : `Configuration sent to Gridboard ${selectedBoardId}.`;
+        const targetName = selectAllGridboards ? 'ALL gridboards' : (boardsList.find(b => b.id === selectedBoardId)?.display_name || `Gridboard ${selectedBoardId}`);
+        notice.textContent = selectAllGridboards ? 'Configuration applied to ALL gridboards.' : `Configuration sent to ${targetName}.`;
         await load();
       } catch (err) {
         notice.className = 'notice err';
@@ -698,7 +685,12 @@
       await loadModerators(events);
       boardsList = await api('/admin/gridboards');
       renderGbBoards();
-      chooseGb(selectedBoardId);
+      if (boardsList.length) {
+        chooseGb(boardsList.find(b => b.id === selectedBoardId)?.id || boardsList[0].id);
+      } else {
+        selectedBoardId = 1;
+        updateGbTitle();
+      }
     }
 
     window.addEventListener('unload', () => {

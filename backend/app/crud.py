@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import os
+import uuid
 from datetime import datetime
 from typing import Any
 
@@ -176,15 +177,42 @@ async def ensure_admin(db: AsyncSession, username: str, password: str) -> None:
         await db.commit()
 
 
-async def create_gridboard_account(db: AsyncSession, username: str, password: str, gridboard_id: int) -> User:
-    if await get_user_by_username(db, username):
-        raise ValueError("Username is already in use")
-    user = User(username=username, password_hash=hash_password(password), role="gridboard", gridboard_id=gridboard_id)
-    db.add(user)
-    await gridboard_state(db, gridboard_id)
+async def create_gridboard_connection(db: AsyncSession, display_name: str) -> Gridboard:
+    connection_id = str(uuid.uuid4())
+    board = Gridboard(
+        display_name=display_name.strip(),
+        connection_id=connection_id,
+        current_config={"event_ids": list(range(1, 11))},
+        connected_at=datetime.utcnow(),
+    )
+    db.add(board)
     await db.commit()
-    await db.refresh(user)
-    return user
+    await db.refresh(board)
+    return board
+
+
+async def get_gridboard_by_connection(db: AsyncSession, connection_id: str) -> Gridboard | None:
+    return await db.scalar(select(Gridboard).where(Gridboard.connection_id == connection_id))
+
+
+async def reconnect_gridboard(db: AsyncSession, board_id: int, connection_id: str) -> Gridboard | None:
+    board = await db.get(Gridboard, board_id)
+    if board is None or board.connection_id != connection_id:
+        return None
+    board.last_seen = datetime.utcnow()
+    board.connected_at = datetime.utcnow()
+    await db.commit()
+    return board
+
+
+async def disconnect_gridboard(db: AsyncSession, board_id: int) -> Gridboard | None:
+    board = await db.get(Gridboard, board_id)
+    if board is None:
+        return None
+    board.connection_id = None
+    board.connected_at = None
+    await db.commit()
+    return board
 
 
 async def get_setting(db: AsyncSession, key: str) -> str | None:

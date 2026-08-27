@@ -1,5 +1,4 @@
 from typing import Literal
-from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -39,11 +38,8 @@ class ModeratorUpdateRequest(BaseModel):
     active: bool | None = None
 
 
-class GridboardAccountCreateRequest(BaseModel):
-    username: str = Field(..., min_length=3, max_length=100, pattern=r"^[A-Za-z0-9_.-]+$")
-    password: str = Field(..., min_length=8, max_length=256)
-    gridboard_id: int = Field(..., ge=1)
-
+class GridboardConnectRequest(BaseModel):
+    display_name: str = Field(..., min_length=1, max_length=200)
 
 
 class GridboardUpdateRequest(BaseModel):

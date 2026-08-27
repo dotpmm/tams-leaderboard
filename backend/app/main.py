@@ -1,5 +1,4 @@
 import asyncio
-import base64
 import json
 import logging
 import os
@@ -7,7 +6,6 @@ import time
 from collections import defaultdict
 from contextlib import asynccontextmanager
 
-import itsdangerous
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -42,7 +40,6 @@ ADMIN_FRONTEND = os.path.join(FRONTEND_DIR, "admin.html")
 HEADER_TEXT_KEY = "header_text"
 DEFAULT_HEADER_TEXT = "LEADERBOARD : TAMS 2026"
 
-_session_signer = itsdangerous.TimestampSigner(str(SESSION_SECRET))
 
 _LOGIN_MAX_ATTEMPTS = 8
 _LOGIN_WINDOW_SECONDS = 60.0
@@ -58,32 +55,6 @@ def _check_login_rate(key: str) -> bool:
 
 def _record_failed_login(key: str) -> None:
     _login_attempts[key].append(time.monotonic())
-
-
-def websocket_user_id(websocket: WebSocket) -> int | None:
-    raw = websocket.cookies.get("session")
-    if not raw:
-        return None
-    try:
-        data = _session_signer.unsign(raw, max_age=14 * 24 * 3600)
-        return json.loads(base64.b64decode(data)).get("user_id")
-    except Exception:
-        return None
-
-
-async def authenticate_gridboard(websocket: WebSocket, board_id: int, db) -> bool:
-    user_id = websocket_user_id(websocket)
-    if not user_id:
-        return False
-    user = await crud.get_user(db, user_id)
-    if (
-        user is None
-        or not user.active
-        or user.role != "gridboard"
-        or user.gridboard_id != board_id
-    ):
-        return False
-    return True
 
 
 async def current_settings(db: AsyncSession) -> dict[str, str]:
@@ -111,6 +82,15 @@ class ConnectionManager:
 
     def disconnect_gridboard(self, board_id: str, ws: WebSocket) -> None:
         self._gridboards.get(board_id, set()).discard(ws)
+
+    async def disconnect_gridboard_all(self, board_id: str) -> None:
+        conns = list(self._gridboards.get(board_id, set()))
+        for ws in conns:
+            try:
+                await ws.close(code=4002, reason="Disconnected by administrator")
+            except Exception:
+                pass
+        self._gridboards[board_id] = set()
 
     async def broadcast_gridboard(self, board_id: str, message: str) -> None:
         dead: set[WebSocket] = set()
@@ -172,7 +152,7 @@ async def lifespan(app: FastAPI):
     logger.info("Shutdown complete")
 
 
-app = FastAPI(title="TAMS Leaderboard", version="2.8.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="TAMS Leaderboard", version="3.0.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=SESSION_HTTPS_ONLY, same_site="lax")
 logger.info("Session config: https_only=%s secret_len=%d", SESSION_HTTPS_ONLY, len(str(SESSION_SECRET)))
 
@@ -379,19 +359,22 @@ async def gridboard_ws(board_id: int, websocket: WebSocket):
     if not 1 <= board_id:
         await websocket.close(code=4004)
         return
+    connection_id = websocket.query_params.get("conn")
+    if not connection_id:
+        await websocket.close(code=4001, reason="Connection identifier required")
+        return
     async with AsyncSessionLocal() as db:
-        if not await authenticate_gridboard(websocket, board_id, db):
-            await websocket.close(code=4001, reason="Gridboard authentication required")
+        board = await crud.reconnect_gridboard(db, board_id, connection_id)
+        if board is None:
+            await websocket.close(code=4001, reason="Invalid connection")
             logger.warning("Rejected gridboard connection: board=%d from %s", board_id, websocket.client.host if websocket.client else "?")
             return
+        settings = await current_settings(db)
     await manager.connect_gridboard(str(board_id), websocket)
     try:
-        async with AsyncSessionLocal() as db:
-            state = await crud.touch_gridboard(db, board_id)
-            settings = await current_settings(db)
         await websocket.send_text(json.dumps({
             "type": "board_config",
-            "state": {"id": state.id, "mode": state.current_mode, "config": state.current_config},
+            "state": {"id": board.id, "mode": board.current_mode, "config": board.current_config},
             "events": cache.all_events(),
             "settings": settings,
         }))
@@ -498,18 +481,50 @@ async def moderator_delete(body: schemas.ScoreDeleteRequest, request: Request, d
 async def gridboards(db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
     connected = manager.connected_boards()
     boards = await crud.list_gridboards(db)
-    return [{"id": board.id, "mode": board.current_mode, "config": board.current_config, "last_seen": board.last_seen, "connected": board.id in connected} for board in boards]
+    return [{
+        "id": board.id,
+        "display_name": board.display_name or f"Gridboard {board.id}",
+        "mode": board.current_mode,
+        "config": board.current_config,
+        "last_seen": board.last_seen,
+        "connected": board.id in connected,
+    } for board in boards]
 
 
-@app.post("/admin/gridboards/accounts")
-async def add_gridboard_account(body: schemas.GridboardAccountCreateRequest, request: Request, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
-    require_same_origin(request)
-    try:
-        user = await crud.create_gridboard_account(db, body.username.strip(), body.password, body.gridboard_id)
-        logger.info("Created gridboard account %s for board %d", user.username, body.gridboard_id)
-        return user_summary(user) | {"gridboard_id": user.gridboard_id}
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc))
+@app.post("/api/gridboard/connect")
+async def connect_gridboard(body: schemas.GridboardConnectRequest, db: AsyncSession = Depends(get_db)):
+    board = await crud.create_gridboard_connection(db, body.display_name)
+    logger.info("Gridboard connected: id=%d name=%s", board.id, board.display_name)
+    return {
+        "gridboard_id": board.id,
+        "display_name": board.display_name,
+        "connection_id": board.connection_id,
+        "mode": board.current_mode,
+        "config": board.current_config,
+    }
+
+
+@app.get("/api/gridboard/status")
+async def gridboard_status(conn: str, db: AsyncSession = Depends(get_db)):
+    board = await crud.get_gridboard_by_connection(db, conn)
+    if board is None:
+        raise HTTPException(status_code=404, detail="Invalid connection")
+    return {
+        "gridboard_id": board.id,
+        "display_name": board.display_name,
+        "mode": board.current_mode,
+        "config": board.current_config,
+    }
+
+
+@app.delete("/admin/gridboards/{board_id}/disconnect")
+async def disconnect_gridboard(board_id: int, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
+    board = await crud.disconnect_gridboard(db, board_id)
+    if board is None:
+        raise HTTPException(status_code=404, detail="Gridboard not found")
+    await manager.disconnect_gridboard_all(str(board_id))
+    logger.info("Gridboard disconnected: id=%d name=%s", board_id, board.display_name)
+    return {"status": "ok"}
 
 
 @app.put("/admin/gridboards/bulk")

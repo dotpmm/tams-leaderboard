@@ -31,6 +31,9 @@ async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS gridboard_id INTEGER"))
+        await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS display_name VARCHAR(200) NOT NULL DEFAULT ''"))
+        await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS connection_id VARCHAR(36)"))
+        await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS connected_at TIMESTAMP"))
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
