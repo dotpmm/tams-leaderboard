@@ -32,7 +32,7 @@
       gap: 6px;
       padding: 4px;
       border: 1px solid #232323;
-      border-radius: 12px;
+      border-radius: 8px;
       background: #000;
       width: 100%;
       max-width: 420px;
@@ -42,7 +42,7 @@
       min-height: 44px;
       padding: 8px 12px;
       border: 1px solid transparent;
-      border-radius: 9px;
+      border-radius: 6px;
       background: transparent;
       color: #a3a3a3;
       font: 600 13px Inter;
@@ -64,7 +64,7 @@
     .tab-content.active { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
     @media (max-width: 860px) { .tab-content.active { grid-template-columns: 1fr; } }
 
-    section { border: 1px solid #232323; border-radius: 14px; background: #0b0b0b; overflow: hidden; margin-bottom: 16px; }
+    section { border: 1px solid #232323; border-radius: 8px; background: #0b0b0b; overflow: hidden; margin-bottom: 16px; }
     .head {
       padding: 13px 16px;
       border-bottom: 1px solid #232323;
@@ -86,7 +86,7 @@
     input, select, textarea {
       padding: 12px 12px;
       border: 1px solid #232323;
-      border-radius: 10px;
+      border-radius: 6px;
       background: #000;
       color: #fff;
       font: inherit;
@@ -102,7 +102,7 @@
       min-height: 44px;
       padding: 10px 12px;
       border: 1px solid #232323;
-      border-radius: 10px;
+      border-radius: 6px;
       background: #fff;
       color: #000;
       font: 700 13px Inter;
@@ -128,7 +128,7 @@
       min-width: 120px;
       padding: 12px 14px;
       border: 1px solid #232323;
-      border-radius: 12px;
+      border-radius: 8px;
       background: #050505;
     }
     .metric b { display: block; font-size: 24px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -154,7 +154,7 @@
       width: 40px;
       padding: 0;
       border: 1px solid #232323;
-      border-radius: 10px;
+      border-radius: 6px;
       background: #000;
       color: #a3a3a3;
       font: inherit;
@@ -178,7 +178,7 @@
       .table-card tbody { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
       .table-card tr {
         border: 1px solid #232323;
-        border-radius: 12px;
+        border-radius: 8px;
         background: #050505;
         padding: 8px 14px;
       }
@@ -204,25 +204,38 @@
       .actions-cell .icon-action { min-height: 44px; width: 44px; }
     }
 
-    .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
     .board-card {
-      padding: 10px;
+      padding: 11px;
       border: 1px solid #232323;
-      border-radius: 10px;
+      border-radius: 6px;
       background: #000;
       color: #fff;
       cursor: pointer;
       font-size: 12px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-height: 56px;
+      gap: 7px;
+      min-height: 92px;
       -webkit-tap-highlight-color: transparent;
     }
-    .board-card.active { border-color: #fff; background: #171717; }
-    .board-card.all-selected { border-color: #3b82f6; background: rgba(59, 130, 246, 0.15); }
+    .board-card:hover, .board-card:focus-visible { border-color: #525252; background: #111; outline: none; }
+    .board-card.selected { border-color: #fff; background: #171717; box-shadow: inset 0 0 0 1px #fff; }
+    .board-mode { color: #e5e5e5; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #a3a3a3; }
     .status-dot.online { background: #86efac; box-shadow: 0 0 6px #86efac; }
+    .current-mode {
+      display: grid;
+      gap: 4px;
+      padding: 10px 12px;
+      border: 1px solid #232323;
+      border-radius: 6px;
+      background: #050505;
+      margin-bottom: 12px;
+    }
+    .current-mode span { color: #a3a3a3; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    .current-mode b { font-size: 14px; }
+    .row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .hidden { display: none !important; }
     .checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -297,7 +310,7 @@
           <div class="body" style="max-height: 420px; overflow-y: auto; padding:0;">
             <table class="table-card">
               <thead>
-                <tr><th>Time</th><th>Moderator</th><th>Action</th><th>Target / Team</th><th>Event</th><th>Details</th></tr>
+                <tr><th>Time</th><th>User</th><th>IP Address</th><th>Action</th><th>Target</th><th>Details</th></tr>
               </thead>
               <tbody id="audit-logs-table"></tbody>
             </table>
@@ -311,7 +324,7 @@
         <section>
           <div class="head">
             <span>Gridboards</span>
-            <button id="btn-select-all" onclick="toggleSelectAll()">Select All</button>
+            <button id="btn-select-all" onclick="toggleSelectAll()" type="button">Select All</button>
           </div>
           <div class="body">
             <div class="board-grid" id="boards-grid"></div>
@@ -324,15 +337,21 @@
           <div class="head" id="gb-selected-title">Select a Gridboard</div>
           <div class="body">
             <form id="form-gb">
+              <div class="current-mode">
+                <span>Currently displaying</span>
+                <b id="gb-current-mode">No gridboard selected</b>
+              </div>
               <label>Display Mode
                 <select id="gb-mode">
                   <option value="next_event">Next event</option>
                   <option value="current_event">Current event</option>
                   <option value="trailer">Trailer</option>
+                  <option value="looping_trailer">Looping trailer</option>
                   <option value="break">Break</option>
                   <option value="single_leaderboard">Single leaderboard</option>
                   <option value="multi_leaderboard">Multi-leaderboard (max 8)</option>
                   <option value="winner">Winner</option>
+                  <option value="tams">TAMS</option>
                 </select>
               </label>
 
@@ -342,9 +361,23 @@
               <label class="gb-message-field hidden">Back in (minutes)<input id="gb-break-mins" type="number" min="1" max="720" placeholder="10"></label>
               <label class="gb-note-field hidden">Note under Break (e.g., lunch location)<input id="gb-break-note" maxlength="200" placeholder="Lunch is organized at ..."></label>
               <label class="gb-time-field hidden">Start Time<input id="gb-start" placeholder="15:30"></label>
+              <label class="gb-tams-title-field hidden">TAMS Title<input id="gb-tams-title" maxlength="120" placeholder="Events will be back soon"></label>
+              <label class="gb-tams-desc-field hidden">TAMS Description<textarea id="gb-tams-description" maxlength="1000" placeholder="Add a campus announcement or temporary information."></textarea></label>
 
               <button id="btn-apply-gb">Apply Configuration</button>
               <div class="notice" id="gb-notice" role="alert"></div>
+            </form>
+          </div>
+        </section>
+
+        <section>
+          <div class="head">Event Venue</div>
+          <div class="body">
+            <form id="form-venue">
+              <label>Event<select id="venue-event"></select></label>
+              <label>Venue<input id="venue-input" maxlength="200" placeholder="e.g. MRD Auditorium"></label>
+              <button>Update Venue</button>
+              <div class="notice" id="venue-notice" role="alert"></div>
             </form>
           </div>
         </section>
@@ -366,14 +399,31 @@
   <script>
     let activeTab = 'mod';
     let pollInterval = null;
-    let selectedBoardId = 1;
-    let selectAllGridboards = false;
+    let adminWs = null;
+    let adminWsTimer = null;
+    let selectedBoardIds = [];
+    let lastSelectedBoardId = null;
     let boardsList = [];
+    let eventsList = [];
 
     const BACKGROUNDS = [];
     const TRAILER_EVENT_IDS = [8, 9, 11, 12, 13, 14, 19, 20, 21];
     const ICON_POWER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>';
     const ICON_KEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>';
+    const MODE_LABELS = {
+      next_event: 'Next Event',
+      current_event: 'Current Event',
+      trailer: 'Trailer',
+      looping_trailer: 'Looping Trailer',
+      break: 'Break',
+      single_leaderboard: 'Event Leaderboard',
+      leaderboard: 'Event Leaderboard',
+      multi_leaderboard: 'Multi-Leaderboard',
+      multi_event: 'Multi-Leaderboard',
+      upcoming_event: 'Next Event',
+      winner: 'Winner',
+      tams: 'TAMS'
+    };
 
     async function api(path, options) {
       const r = await fetch(path, options);
@@ -419,14 +469,14 @@
           return;
         }
         tbody.innerHTML = logs.map(l => {
-          const dt = new Date(l.timestamp).toLocaleTimeString();
+          const dt = new Date(l.timestamp).toLocaleString();
           const changeStr = (l.old_value || l.new_value) ? `${escHtml(l.old_value || 'None')} → ${escHtml(l.new_value || '')}` : '-';
           return `<tr>
             <td data-label="Time">${dt}</td>
-            <td data-label="Moderator"><b>${escHtml(l.moderator_username)}</b></td>
+            <td data-label="User"><b>${escHtml(l.username || l.moderator_username)}</b><br><span class="muted">${escHtml(l.role || '')}</span></td>
+            <td data-label="IP Address">${escHtml(l.ip_address || 'unknown')}</td>
             <td data-label="Action">${escHtml(l.action)}</td>
-            <td data-label="Target / Team">${escHtml(l.target_username) || '-'}</td>
-            <td data-label="Event">${l.event_id ? 'Event ' + l.event_id : '-'}</td>
+            <td data-label="Target">${escHtml(l.target_username || (l.event_id ? 'Event ' + l.event_id : '')) || '-'}</td>
             <td data-label="Details">${changeStr}</td>
           </tr>`;
         }).join('');
@@ -517,25 +567,46 @@
     });
 
     function toggleSelectAll() {
-      selectAllGridboards = !selectAllGridboards;
+      const selectingAll = selectedBoardIds.length !== boardsList.length;
+      selectedBoardIds = selectingAll ? boardsList.map(b => b.id) : [];
+      lastSelectedBoardId = selectedBoardIds.at(-1) || null;
       const btn = document.getElementById('btn-select-all');
-      btn.classList.toggle('active', selectAllGridboards);
-      btn.textContent = selectAllGridboards ? 'Deselect All' : 'Select All';
+      btn.classList.toggle('active', selectingAll);
+      btn.textContent = selectingAll ? 'Deselect All' : 'Select All';
       updateGbTitle();
       renderGbBoards();
+    }
+
+    function selectedBoards() {
+      return selectedBoardIds.map(id => boardsList.find(x => x.id === id)).filter(Boolean);
+    }
+
+    function modeLabel(mode) {
+      return MODE_LABELS[mode] || String(mode || 'Unknown').replaceAll('_', ' ');
     }
 
     function updateGbTitle() {
       const title = document.getElementById('gb-selected-title');
       const btnApply = document.getElementById('btn-apply-gb');
-      if (selectAllGridboards) {
-        title.textContent = 'ALL Gridboards Control (Bulk)';
-        btnApply.textContent = 'Apply to ALL Gridboards';
-      } else {
-        const b = boardsList.find(x => x.id === selectedBoardId);
-        const name = b ? b.display_name : `Gridboard ${selectedBoardId}`;
+      const modeEl = document.getElementById('gb-current-mode');
+      const picked = selectedBoards();
+      const allSelected = boardsList.length && picked.length === boardsList.length;
+      document.getElementById('btn-select-all').textContent = allSelected ? 'Deselect All' : 'Select All';
+      if (picked.length > 1) {
+        title.textContent = `${picked.length} Gridboards Selected`;
+        btnApply.textContent = `Apply to ${picked.length} Gridboards`;
+        const modes = [...new Set(picked.map(b => modeLabel(b.mode)))];
+        modeEl.textContent = modes.length === 1 ? modes[0] : `Mixed: ${modes.join(', ')}`;
+      } else if (picked.length === 1) {
+        const b = picked[0];
+        const name = b.display_name || `Gridboard ${b.id}`;
         title.textContent = `${name} Control`;
         btnApply.textContent = `Apply to ${name}`;
+        modeEl.textContent = modeLabel(b.mode);
+      } else {
+        title.textContent = 'Select Gridboards';
+        btnApply.textContent = 'Apply Configuration';
+        modeEl.textContent = 'No gridboard selected';
       }
     }
 
@@ -547,9 +618,8 @@
         await api(`/admin/gridboards/${id}/disconnect`, { method: 'DELETE' });
         boardsList = await api('/admin/gridboards');
         renderGbBoards();
-        if (selectedBoardId === id && boardsList.length) {
-          chooseGb(boardsList[0].id);
-        }
+        selectedBoardIds = selectedBoardIds.filter(x => x !== id);
+        updateGbTitle();
       } catch (err) {
         alert(err.message);
       }
@@ -562,24 +632,20 @@
         return;
       }
       grid.innerHTML = boardsList.map(b => {
-        const cls = selectAllGridboards ? 'board-card all-selected' : (b.id === selectedBoardId ? 'board-card active' : 'board-card');
-        return `<div class="${cls}" data-id="${b.id}">
+        const cls = selectedBoardIds.includes(b.id) ? 'board-card selected' : 'board-card';
+        return `<div class="${cls}" data-id="${b.id}" tabindex="0" role="button" aria-pressed="${selectedBoardIds.includes(b.id)}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80%;">${escHtml(b.display_name)}</b>
             <span class="status-dot ${b.connected ? 'online' : ''}"></span>
           </div>
+          <span class="board-mode">${escHtml(modeLabel(b.mode))}</span>
           <span class="muted">${b.connected ? 'Connected' : 'Offline'}</span>
-          ${b.connected ? `<button class="icon-action off" data-disconnect="${b.id}" title="Disconnect" style="align-self:flex-end;margin-top:4px;" onclick="event.stopPropagation();disconnectBoard(${b.id})">⏻</button>` : ''}
+          ${b.connected ? `<button class="icon-action off" data-disconnect="${b.id}" title="Disconnect" aria-label="Disconnect ${escHtml(b.display_name)}" style="align-self:flex-end;margin-top:4px;" onclick="event.stopPropagation();disconnectBoard(${b.id})">${ICON_POWER}</button>` : ''}
         </div>`;
       }).join('');
     }
 
-    function chooseGb(id) {
-      if (selectAllGridboards) selectAllGridboards = false;
-      document.getElementById('btn-select-all').classList.remove('active');
-      document.getElementById('btn-select-all').textContent = 'Select All';
-      selectedBoardId = id;
-      updateGbTitle();
+    function populateGbFromBoard(id) {
       const b = boardsList.find(x => x.id === id);
       if (!b) return;
       document.getElementById('gb-mode').value = b.mode;
@@ -590,24 +656,54 @@
       document.getElementById('gb-break-mins').value = /^\d+$/.test(String(c.message || '').trim()) ? String(c.message).trim() : '';
       document.getElementById('gb-break-note').value = c.sub_message || '';
       document.getElementById('gb-start').value = c.start_time || '';
+      document.getElementById('gb-tams-title').value = c.title || 'Events will be back soon';
+      document.getElementById('gb-tams-description').value = c.description || '';
       document.querySelectorAll('#gb-events input').forEach(x => x.checked = (c.event_ids || []).includes(+x.value));
       gbFields();
+    }
+
+    function chooseGb(id, event) {
+      if (event && event.shiftKey && lastSelectedBoardId) {
+        const ids = boardsList.map(b => b.id);
+        const a = ids.indexOf(lastSelectedBoardId);
+        const b = ids.indexOf(id);
+        if (a >= 0 && b >= 0) {
+          const [start, end] = [Math.min(a, b), Math.max(a, b)];
+          selectedBoardIds = [...new Set([...selectedBoardIds, ...ids.slice(start, end + 1)])];
+        }
+      } else {
+        selectedBoardIds = selectedBoardIds.includes(id)
+          ? selectedBoardIds.filter(x => x !== id)
+          : [...selectedBoardIds, id];
+      }
+      lastSelectedBoardId = id;
+      updateGbTitle();
+      populateGbFromBoard(selectedBoardIds.at(-1) || id);
       renderGbBoards();
     }
 
     function gbFields() {
       const mode = document.getElementById('gb-mode').value;
       document.querySelector('.gb-event-field').classList.toggle('hidden', !['next_event', 'current_event', 'single_leaderboard', 'winner'].includes(mode));
-      document.querySelector('.gb-trailer-event-field').classList.toggle('hidden', mode !== 'trailer');
+      document.querySelector('.gb-trailer-event-field').classList.toggle('hidden', mode !== 'trailer' && mode !== 'looping_trailer');
       document.querySelector('.gb-multi-field').classList.toggle('hidden', mode !== 'multi_leaderboard');
       document.querySelector('.gb-message-field').classList.toggle('hidden', mode !== 'break');
       document.querySelector('.gb-note-field').classList.toggle('hidden', mode !== 'break');
       document.querySelector('.gb-time-field').classList.toggle('hidden', mode !== 'next_event');
+      document.querySelector('.gb-tams-title-field').classList.toggle('hidden', mode !== 'tams');
+      document.querySelector('.gb-tams-desc-field').classList.toggle('hidden', mode !== 'tams');
     }
 
     document.getElementById('boards-grid').addEventListener('click', e => {
       const card = e.target.closest('.board-card');
-      if (card && card.dataset.id) chooseGb(+card.dataset.id);
+      if (card && card.dataset.id) chooseGb(+card.dataset.id, e);
+    });
+    document.getElementById('boards-grid').addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.board-card');
+      if (!card || !card.dataset.id) return;
+      e.preventDefault();
+      chooseGb(+card.dataset.id, e);
     });
 
     document.getElementById('gb-mode').addEventListener('change', gbFields);
@@ -618,6 +714,69 @@
         document.getElementById('header-text-input').value = s.header_text || 'TAMS 2026';
       } catch {}
     }
+
+    function connectAdminWs() {
+      if (adminWs) { adminWs.onclose = null; adminWs.close(); }
+      clearTimeout(adminWsTimer);
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      adminWs = new WebSocket(`${proto}://${location.host}/ws/admin`);
+      adminWs.onmessage = async e => {
+        let msg;
+        try { msg = JSON.parse(e.data); } catch { return; }
+        if (msg.type !== 'admin_event') return;
+        if (msg.event === 'gridboards_snapshot' && Array.isArray(msg.boards)) {
+          boardsList = msg.boards;
+          renderGbBoards();
+          updateGbTitle();
+        }
+        if (msg.event === 'gridboards_changed' || msg.event === 'gridboard_presence') {
+          boardsList = await api('/admin/gridboards');
+          selectedBoardIds = selectedBoardIds.filter(id => boardsList.some(b => b.id === id));
+          renderGbBoards();
+          updateGbTitle();
+          loadStats();
+        }
+        if (msg.event === 'events_changed') {
+          eventsList = await api('/api/events');
+          refreshVenueInput();
+        }
+      };
+      adminWs.onopen = () => {
+        try { adminWs.send('ping'); } catch {}
+      };
+      adminWs.onclose = () => {
+        clearTimeout(adminWsTimer);
+        adminWsTimer = setTimeout(connectAdminWs, 1500);
+      };
+      adminWs.onerror = () => { try { adminWs.close(); } catch {} };
+    }
+
+    function refreshVenueInput() {
+      const eventId = +document.getElementById('venue-event').value;
+      const event = eventsList.find(e => e.id === eventId);
+      document.getElementById('venue-input').value = event?.venue || '';
+    }
+
+    document.getElementById('venue-event').addEventListener('change', refreshVenueInput);
+    document.getElementById('form-venue').addEventListener('submit', async e => {
+      e.preventDefault();
+      const notice = document.getElementById('venue-notice');
+      notice.className = 'notice';
+      try {
+        const eventId = +document.getElementById('venue-event').value;
+        const result = await api(`/admin/events/${eventId}/venue`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ venue: document.getElementById('venue-input').value.trim() })
+        });
+        const event = eventsList.find(x => x.id === eventId);
+        if (event) event.venue = result.venue;
+        notice.textContent = result.venue ? 'Venue saved.' : 'Venue cleared.';
+      } catch (err) {
+        notice.className = 'notice err';
+        notice.textContent = err.message;
+      }
+    });
 
     document.getElementById('form-header').addEventListener('submit', async e => {
       e.preventDefault();
@@ -644,7 +803,7 @@
       const payload = { mode };
 
       if (['next_event', 'current_event', 'single_leaderboard', 'winner'].includes(mode)) payload.event_id = +document.getElementById('gb-event').value;
-      if (mode === 'trailer') payload.event_id = +document.getElementById('gb-trailer-event').value;
+      if (mode === 'trailer' || mode === 'looping_trailer') payload.event_id = +document.getElementById('gb-trailer-event').value;
       if (mode === 'multi_leaderboard') payload.event_ids = [...document.querySelectorAll('#gb-events input:checked')].map(x => +x.value).slice(0, 8);
       if (mode === 'break') {
         payload.message = document.getElementById('gb-break-mins').value.trim() || '10';
@@ -652,16 +811,28 @@
         if (note) payload.sub_message = note;
       }
       if (mode === 'next_event') payload.start_time = document.getElementById('gb-start').value.trim();
+      if (mode === 'tams') {
+        payload.title = document.getElementById('gb-tams-title').value.trim() || 'Events will be back soon';
+        payload.description = document.getElementById('gb-tams-description').value.trim();
+      }
 
       try {
-        const url = selectAllGridboards ? '/admin/gridboards/bulk' : `/admin/gridboards/${selectedBoardId}`;
-        await api(url, {
+        if (!selectedBoardIds.length) throw new Error('Select at least one gridboard.');
+        const bulk = selectedBoardIds.length > 1;
+        const url = bulk ? '/admin/gridboards/bulk' : `/admin/gridboards/${selectedBoardIds[0]}`;
+        const body = bulk ? { ...payload, board_ids: selectedBoardIds } : payload;
+        const result = await api(url, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(body)
         });
-        const targetName = selectAllGridboards ? 'ALL gridboards' : (boardsList.find(b => b.id === selectedBoardId)?.display_name || `Gridboard ${selectedBoardId}`);
-        notice.textContent = selectAllGridboards ? 'Configuration applied to ALL gridboards.' : `Configuration sent to ${targetName}.`;
+        const targetName = selectedBoardIds.length > 1 ? `${selectedBoardIds.length} gridboards` : (boardsList.find(b => b.id === selectedBoardIds[0])?.display_name || `Gridboard ${selectedBoardIds[0]}`);
+        if (bulk && result.failed && result.failed.length) {
+          notice.className = 'notice err';
+          notice.textContent = `Updated ${result.updated.length}; failed ${result.failed.length}.`;
+        } else {
+          notice.textContent = `Configuration sent to ${targetName}.`;
+        }
         await load();
       } catch (err) {
         notice.className = 'notice err';
@@ -676,28 +847,39 @@
         return;
       }
       const events = await api('/api/events');
+      eventsList = events;
       document.getElementById('mod-event').innerHTML = events.map(x => `<option value="${x.id}">${escHtml(x.name)}</option>`).join('');
       document.getElementById('gb-event').innerHTML = events.map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('');
+      document.getElementById('venue-event').innerHTML = events.map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('');
       document.getElementById('gb-trailer-event').innerHTML = events.filter(e => TRAILER_EVENT_IDS.includes(e.id)).map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('');
       document.getElementById('gb-events').innerHTML = events.map(e => `<label><input type="checkbox" value="${e.id}"> ${escHtml(e.name)}</label>`).join('');
+      refreshVenueInput();
 
       await loadHeaderSetting();
       await loadModerators(events);
       boardsList = await api('/admin/gridboards');
       renderGbBoards();
       if (boardsList.length) {
-        chooseGb(boardsList.find(b => b.id === selectedBoardId)?.id || boardsList[0].id);
+        selectedBoardIds = selectedBoardIds.filter(id => boardsList.some(b => b.id === id));
+        if (!selectedBoardIds.length) selectedBoardIds = [boardsList[0].id];
+        lastSelectedBoardId = selectedBoardIds.at(-1);
+        updateGbTitle();
+        populateGbFromBoard(lastSelectedBoardId);
+        renderGbBoards();
       } else {
-        selectedBoardId = 1;
+        selectedBoardIds = [];
+        lastSelectedBoardId = null;
         updateGbTitle();
       }
     }
 
     window.addEventListener('unload', () => {
       stopPolling();
+      if (adminWs) { adminWs.onclose = null; adminWs.close(); }
+      clearTimeout(adminWsTimer);
     });
 
-    load().then(() => startPolling()).catch(err => {
+    load().then(() => { startPolling(); connectAdminWs(); }).catch(err => {
       document.getElementById('mod-notice').className = 'notice err';
       document.getElementById('mod-notice').textContent = err.message;
     });

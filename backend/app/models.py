@@ -53,14 +53,26 @@ class AppSetting(Base):
     value: Mapped[str] = mapped_column(String(255), nullable=False)
 
 
+class EventDetail(Base):
+    __tablename__ = "event_details"
+
+    event_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    venue: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     timestamp: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+    username: Mapped[str] = mapped_column(String(100), nullable=False, default="")
+    role: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    ip_address: Mapped[str] = mapped_column(String(80), nullable=False, default="")
     moderator_username: Mapped[str] = mapped_column(String(100), nullable=False)
     action: Mapped[str] = mapped_column(String(50), nullable=False)
     event_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     target_username: Mapped[str | None] = mapped_column(String(100), nullable=True)
     old_value: Mapped[str | None] = mapped_column(String(255), nullable=True)
     new_value: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="success")
+    metadata_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)

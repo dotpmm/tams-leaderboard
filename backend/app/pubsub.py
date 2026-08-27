@@ -61,6 +61,14 @@ async def publish_settings_update(settings: dict[str, Any]) -> None:
     await publish_update(json.dumps({"type": "settings_update", "settings": settings}))
 
 
+async def publish_event_metadata_update(events: list[dict[str, Any]]) -> None:
+    await publish_update(json.dumps({"type": "event_metadata_update", "events": events}))
+
+
+async def publish_admin_event(payload: dict[str, Any]) -> None:
+    await publish_update(json.dumps({"type": "admin_event", **payload}))
+
+
 async def redis_listener(manager: Any) -> None:
     while True:
         pubsub = None
@@ -92,6 +100,17 @@ async def redis_listener(manager: Any) -> None:
                             "type": "settings_update",
                             "settings": parsed["settings"],
                         }))
+                        continue
+
+                    if parsed.get("type") == "event_metadata_update":
+                        await manager.broadcast_all_gridboards(json.dumps({
+                            "type": "event_metadata_update",
+                            "events": parsed["events"],
+                        }))
+                        continue
+
+                    if parsed.get("type") == "admin_event":
+                        await manager.broadcast_admin(json.dumps(parsed))
                         continue
 
                     event_id = str(parsed["event_id"])

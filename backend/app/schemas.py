@@ -40,6 +40,7 @@ class ModeratorUpdateRequest(BaseModel):
 
 class GridboardConnectRequest(BaseModel):
     display_name: str = Field(..., min_length=1, max_length=200)
+    registration_code: str | None = Field(default=None, max_length=256)
 
 
 class GridboardUpdateRequest(BaseModel):
@@ -47,20 +48,25 @@ class GridboardUpdateRequest(BaseModel):
         "next_event",
         "current_event",
         "trailer",
+        "looping_trailer",
         "break",
         "single_leaderboard",
         "multi_leaderboard",
         "winner",
+        "tams",
     ]
     event_id: int | None = Field(default=None, ge=1, le=EVENT_COUNT)
     event_ids: list[int] = Field(default_factory=list, max_length=8)
     message: str | None = Field(default=None, max_length=500)
     sub_message: str | None = Field(default=None, max_length=200)
     start_time: str | None = Field(default=None, max_length=50)
+    title: str | None = Field(default=None, max_length=120)
+    description: str | None = Field(default=None, max_length=1000)
+    board_ids: list[int] = Field(default_factory=list, max_length=100)
 
     @model_validator(mode="after")
     def validate_mode(self):
-        if self.mode in {"next_event", "current_event", "single_leaderboard", "winner", "trailer"} and not self.event_id:
+        if self.mode in {"next_event", "current_event", "single_leaderboard", "winner", "trailer", "looping_trailer"} and not self.event_id:
             raise ValueError("event_id is required for this display mode")
         if self.mode == "multi_leaderboard" and not self.event_ids:
             raise ValueError("Select at least one event (max 8)")
@@ -68,8 +74,14 @@ class GridboardUpdateRequest(BaseModel):
             raise ValueError("Invalid event id")
         if self.mode == "break" and not self.message:
             raise ValueError("message is required for break mode")
+        if self.mode == "tams" and not self.title:
+            raise ValueError("title is required for TAMS mode")
         return self
 
 
 class SettingsUpdateRequest(BaseModel):
     header_text: str = Field(..., min_length=1, max_length=60)
+
+
+class EventVenueUpdateRequest(BaseModel):
+    venue: str = Field(default="", max_length=200)

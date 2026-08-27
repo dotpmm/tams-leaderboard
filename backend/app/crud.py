@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import AppSetting, AuditLog, Gridboard, Score, User
+from .models import AppSetting, AuditLog, EventDetail, Gridboard, Score, User
 
 
 def hash_password(password: str) -> str:
@@ -40,21 +40,32 @@ async def fetch_event_leaderboard(db: AsyncSession, event_id: int) -> list[dict[
 
 async def log_audit_action(
     db: AsyncSession,
-    moderator_username: str,
     action: str,
-    event_id: int | None,
-    target_username: str | None,
-    old_value: str | None,
-    new_value: str | None,
+    moderator_username: str | None = None,
+    event_id: int | None = None,
+    target_username: str | None = None,
+    old_value: str | None = None,
+    new_value: str | None = None,
+    username: str | None = None,
+    role: str | None = None,
+    ip_address: str | None = None,
+    status: str = "success",
+    metadata: dict[str, Any] | None = None,
 ) -> AuditLog:
+    actor = username or moderator_username or "anonymous"
     log_entry = AuditLog(
-        moderator_username=moderator_username,
+        username=actor,
+        role=role,
+        ip_address=ip_address or "unknown",
+        moderator_username=actor,
         action=action,
         event_id=event_id,
         target_username=target_username,
         old_value=str(old_value) if old_value is not None else None,
         new_value=str(new_value) if new_value is not None else None,
         timestamp=datetime.utcnow(),
+        status=status,
+        metadata_json=metadata or {},
     )
     db.add(log_entry)
     await db.commit()
@@ -75,6 +86,7 @@ async def upsert_score_with_audit(
     username: str,
     event_id: int,
     score: int,
+    ip_address: str | None = None,
 ) -> tuple[str, str | None, int]:
     existing = await db.scalar(
         select(Score).where(Score.username == username, Score.event_id == event_id)
@@ -96,6 +108,9 @@ async def upsert_score_with_audit(
     await log_audit_action(
         db,
         moderator_username=moderator_username,
+        username=moderator_username,
+        role="moderator",
+        ip_address=ip_address,
         action=action,
         event_id=event_id,
         target_username=username,
@@ -111,6 +126,7 @@ async def rename_team_with_audit(
     old_username: str,
     new_username: str,
     event_id: int,
+    ip_address: str | None = None,
 ) -> None:
     existing = await db.scalars(
         select(Score).where(Score.username == old_username, Score.event_id == event_id)
@@ -127,6 +143,9 @@ async def rename_team_with_audit(
     await log_audit_action(
         db,
         moderator_username=moderator_username,
+        username=moderator_username,
+        role="moderator",
+        ip_address=ip_address,
         action="TEAM_RENAME",
         event_id=event_id,
         target_username=new_username,
@@ -140,6 +159,7 @@ async def delete_score_with_audit(
     moderator_username: str,
     username: str,
     event_id: int,
+    ip_address: str | None = None,
 ) -> bool:
     existing = await db.scalar(
         select(Score).where(Score.username == username, Score.event_id == event_id)
@@ -153,6 +173,9 @@ async def delete_score_with_audit(
     await log_audit_action(
         db,
         moderator_username=moderator_username,
+        username=moderator_username,
+        role="moderator",
+        ip_address=ip_address,
         action="SCORE_DELETE",
         event_id=event_id,
         target_username=username,
@@ -179,13 +202,17 @@ async def ensure_admin(db: AsyncSession, username: str, password: str) -> None:
 
 async def create_gridboard_connection(db: AsyncSession, display_name: str) -> Gridboard:
     connection_id = str(uuid.uuid4())
-    board = Gridboard(
-        display_name=display_name.strip(),
-        connection_id=connection_id,
-        current_config={"event_ids": list(range(1, 11))},
-        connected_at=datetime.utcnow(),
-    )
-    db.add(board)
+    clean_name = display_name.strip()
+    board = await db.scalar(select(Gridboard).where(Gridboard.display_name == clean_name))
+    if board is None:
+        board = Gridboard(
+            display_name=clean_name,
+            current_config={"event_ids": list(range(1, 11))},
+        )
+        db.add(board)
+    board.connection_id = connection_id
+    board.connected_at = datetime.utcnow()
+    board.last_seen = datetime.utcnow()
     await db.commit()
     await db.refresh(board)
     return board
@@ -223,6 +250,23 @@ async def set_setting(db: AsyncSession, key: str, value: str) -> None:
     stmt = pg_insert(AppSetting).values(key=key, value=value).on_conflict_do_update(index_elements=[AppSetting.key], set_={"value": value})
     await db.execute(stmt)
     await db.commit()
+
+
+async def list_event_details(db: AsyncSession) -> dict[int, EventDetail]:
+    result = await db.scalars(select(EventDetail))
+    return {detail.event_id: detail for detail in result}
+
+
+async def set_event_venue(db: AsyncSession, event_id: int, venue: str) -> EventDetail:
+    detail = await db.get(EventDetail, event_id)
+    if detail is None:
+        detail = EventDetail(event_id=event_id, venue=venue.strip())
+        db.add(detail)
+    else:
+        detail.venue = venue.strip()
+    await db.commit()
+    await db.refresh(detail)
+    return detail
 
 
 async def create_moderator(db: AsyncSession, username: str, password: str, event_id: int) -> User:
@@ -272,6 +316,13 @@ async def update_gridboard(db: AsyncSession, board_id: int, mode: str, config: d
     await db.commit()
     await db.refresh(board)
     return board
+
+
+async def update_gridboards(db: AsyncSession, board_ids: list[int], mode: str, config: dict[str, Any]) -> list[Gridboard]:
+    updated: list[Gridboard] = []
+    for board_id in board_ids:
+        updated.append(await update_gridboard(db, board_id, mode, dict(config)))
+    return updated
 
 
 async def touch_gridboard(db: AsyncSession, board_id: int) -> Gridboard:

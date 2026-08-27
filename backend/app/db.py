@@ -34,6 +34,12 @@ async def init_db() -> None:
         await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS display_name VARCHAR(200) NOT NULL DEFAULT ''"))
         await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS connection_id VARCHAR(36)"))
         await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS connected_at TIMESTAMP"))
+        await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS username VARCHAR(100) NOT NULL DEFAULT ''"))
+        await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS role VARCHAR(20)"))
+        await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS ip_address VARCHAR(80) NOT NULL DEFAULT ''"))
+        await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'success'"))
+        await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS metadata_json JSON NOT NULL DEFAULT '{}'::json"))
+        await conn.execute(text("CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs (timestamp DESC)"))
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:

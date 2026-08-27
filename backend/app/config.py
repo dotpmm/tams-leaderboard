@@ -14,3 +14,4 @@ ADMIN_USERNAME: str | None = os.getenv("ADMIN_USERNAME")
 ADMIN_PASSWORD: str | None = os.getenv("ADMIN_PASSWORD")
 SESSION_HTTPS_ONLY: bool = os.getenv("SESSION_HTTPS_ONLY", "True").lower() in ("true", "1", "yes")
 VALID_ROOMS: list[str] = [str(i) for i in range(1, EVENT_COUNT + 1)] + ["gridboard"]
+GRIDBOARD_REGISTRATION_CODE: str | None = os.getenv("GRIDBOARD_REGISTRATION_CODE") # although we wont be using it, atleast a layer of security...exists

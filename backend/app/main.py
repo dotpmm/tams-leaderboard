@@ -13,14 +13,23 @@ from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import crud, schemas
-from .config import ADMIN_PASSWORD, ADMIN_USERNAME, EVENT_COUNT, NODE_ID, SESSION_HTTPS_ONLY, SESSION_SECRET, VALID_ROOMS
+from .config import (
+    ADMIN_PASSWORD,
+    ADMIN_USERNAME,
+    EVENT_COUNT,
+    GRIDBOARD_REGISTRATION_CODE,
+    NODE_ID,
+    SESSION_HTTPS_ONLY,
+    SESSION_SECRET,
+    VALID_ROOMS,
+)
 from .events_config import get_event_metadata
 from .db import (
     AsyncSessionLocal,
     get_db,
     init_db,
 )
-from .pubsub import cache, close_redis, init_redis, publish_gridboard_update, publish_settings_update, publish_update, redis_listener
+from .pubsub import cache, close_redis, init_redis, publish_admin_event, publish_event_metadata_update, publish_gridboard_update, publish_settings_update, publish_update, redis_listener
 
 logging.basicConfig(
     level=logging.INFO,
@@ -61,10 +70,61 @@ async def current_settings(db: AsyncSession) -> dict[str, str]:
     return {"header_text": await crud.get_setting(db, HEADER_TEXT_KEY) or DEFAULT_HEADER_TEXT}
 
 
+def client_ip(request: Request) -> str:
+    peer = request.client.host if request.client else "unknown"
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    if forwarded:
+        return forwarded
+    real_ip = request.headers.get("x-real-ip", "").strip()
+    if real_ip:
+        return real_ip
+    return peer
+
+
+async def event_metadata_with_details(db: AsyncSession) -> list[dict]:
+    details = await crud.list_event_details(db)
+    events = []
+    for i in range(1, EVENT_COUNT + 1):
+        meta = get_event_metadata(i)
+        detail = details.get(i)
+        meta["venue"] = detail.venue if detail else ""
+        events.append(meta)
+    return events
+
+
+async def audit(
+    db: AsyncSession,
+    request: Request,
+    action: str,
+    *,
+    user=None,
+    event_id: int | None = None,
+    target_username: str | None = None,
+    old_value: str | None = None,
+    new_value: str | None = None,
+    status: str = "success",
+    metadata: dict | None = None,
+) -> None:
+    await crud.log_audit_action(
+        db,
+        username=user.username if user else None,
+        role=user.role if user else None,
+        ip_address=client_ip(request),
+        action=action,
+        event_id=event_id,
+        target_username=target_username,
+        old_value=old_value,
+        new_value=new_value,
+        status=status,
+        metadata=metadata,
+    )
+
+
 class ConnectionManager:
     def __init__(self) -> None:
         self._rooms: dict[str, set[WebSocket]] = {r: set() for r in VALID_ROOMS}
         self._gridboards: dict[str, set[WebSocket]] = {}
+        self._admins: set[WebSocket] = set()
         self._client_types: dict[WebSocket, str] = {}
 
     async def connect(self, room: str, ws: WebSocket, client_type: str = "public") -> None:
@@ -105,6 +165,22 @@ class ConnectionManager:
         for board_id in list(self._gridboards):
             await self.broadcast_gridboard(board_id, message)
 
+    async def connect_admin(self, ws: WebSocket) -> None:
+        await ws.accept()
+        self._admins.add(ws)
+
+    def disconnect_admin(self, ws: WebSocket) -> None:
+        self._admins.discard(ws)
+
+    async def broadcast_admin(self, message: str) -> None:
+        dead: set[WebSocket] = set()
+        for ws in list(self._admins):
+            try:
+                await ws.send_text(message)
+            except Exception:
+                dead.add(ws)
+        self._admins.difference_update(dead)
+
     async def broadcast(self, room: str, message: str) -> None:
         dead: set[WebSocket] = set()
         for ws in list(self._rooms.get(room, set())):
@@ -120,7 +196,8 @@ class ConnectionManager:
             "public_leaderboards": sum(client_type == "public" for client_type in self._client_types.values()),
             "moderator_dashboards": sum(client_type == "moderator" for client_type in self._client_types.values()),
             "gridboards": sum(len(conns) for conns in self._gridboards.values()),
-            "total": sum(len(conns) for conns in self._rooms.values()) + sum(len(conns) for conns in self._gridboards.values()),
+            "admin_dashboards": len(self._admins),
+            "total": sum(len(conns) for conns in self._rooms.values()) + sum(len(conns) for conns in self._gridboards.values()) + len(self._admins),
         }
 
     def connected_boards(self) -> set[int]:
@@ -234,8 +311,8 @@ async def serve_admin(_=Depends(require_admin)):
 
 
 @app.get("/api/events")
-async def events():
-    return [get_event_metadata(i) for i in range(1, EVENT_COUNT + 1)]
+async def events(db: AsyncSession = Depends(get_db)):
+    return await event_metadata_with_details(db)
 
 
 @app.get("/api/settings")
@@ -244,12 +321,28 @@ async def get_settings(db: AsyncSession = Depends(get_db)):
 
 
 @app.put("/admin/settings")
-async def update_settings(body: schemas.SettingsUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
+async def update_settings(body: schemas.SettingsUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), user=Depends(require_admin)):
     require_same_origin(request)
+    old_text = await crud.get_setting(db, HEADER_TEXT_KEY) or DEFAULT_HEADER_TEXT
     await crud.set_setting(db, HEADER_TEXT_KEY, body.header_text.strip())
+    await audit(db, request, "SETTINGS_UPDATE", user=user, old_value=old_text, new_value=body.header_text.strip(), metadata={"setting": HEADER_TEXT_KEY})
     settings = await current_settings(db)
     await publish_settings_update(settings)
     return settings
+
+
+@app.put("/admin/events/{event_id}/venue")
+async def update_event_venue(event_id: int, body: schemas.EventVenueUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), user=Depends(require_admin)):
+    require_same_origin(request)
+    if event_id < 1 or event_id > EVENT_COUNT:
+        raise HTTPException(status_code=404, detail="Event not found")
+    details = await crud.list_event_details(db)
+    old_venue = details.get(event_id).venue if details.get(event_id) else ""
+    detail = await crud.set_event_venue(db, event_id, body.venue)
+    await audit(db, request, "EVENT_VENUE_UPDATE", user=user, event_id=event_id, old_value=old_venue, new_value=detail.venue)
+    await publish_event_metadata_update(await event_metadata_with_details(db))
+    await publish_admin_event({"event": "events_changed", "event_id": event_id})
+    return {"event_id": event_id, "venue": detail.venue}
 
 
 @app.get("/connections")
@@ -262,23 +355,31 @@ async def login(body: schemas.LoginRequest, request: Request, db: AsyncSession =
     require_same_origin(request)
     rate_key = f"{body.username.lower()}|{request.client.host if request.client else '?'}"
     if not _check_login_rate(rate_key):
+        await audit(db, request, "LOGIN_RATE_LIMITED", user=None, target_username=body.username, status="failed")
         logger.warning("Rate limited login: user=%s ip=%s", body.username, request.client.host if request.client else "?")
         raise HTTPException(status_code=429, detail="Too many attempts. Try again shortly.")
     user = await crud.get_user_by_username(db, body.username)
     if user is None or not user.active or not crud.verify_password(body.password, user.password_hash):
         _record_failed_login(rate_key)
+        await audit(db, request, "LOGIN_FAILED", user=None, target_username=body.username, status="failed")
         logger.warning("Failed login: user=%s ip=%s", body.username, request.client.host if request.client else "?")
         raise HTTPException(status_code=401, detail="Invalid username or password")
     _login_attempts.pop(rate_key, None)
     request.session.clear()
     request.session["user_id"] = user.id
+    await audit(db, request, "LOGIN_SUCCESS", user=user)
     logger.info("Login success: user=%s role=%s ip=%s", user.username, user.role, request.client.host if request.client else "?")
     return user_summary(user)
 
 
 @app.post("/auth/logout")
-async def logout(request: Request):
+async def logout(request: Request, db: AsyncSession = Depends(get_db)):
     require_same_origin(request)
+    user = None
+    user_id = request.session.get("user_id")
+    if user_id:
+        user = await crud.get_user(db, user_id)
+    await audit(db, request, "LOGOUT", user=user)
     request.session.clear()
     return {"status": "ok"}
 
@@ -300,34 +401,89 @@ async def audit_logs(db: AsyncSession = Depends(get_db), _=Depends(require_admin
         {
             "id": log.id,
             "timestamp": log.timestamp.isoformat(),
+            "username": log.username or log.moderator_username,
+            "role": log.role,
+            "ip_address": log.ip_address,
             "moderator_username": log.moderator_username,
             "action": log.action,
             "event_id": log.event_id,
             "target_username": log.target_username,
             "old_value": log.old_value,
             "new_value": log.new_value,
+            "status": log.status,
+            "metadata": log.metadata_json,
         }
         for log in logs
     ]
 
 
 @app.post("/admin/moderators")
-async def create_moderator(body: schemas.ModeratorCreateRequest, request: Request, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
+async def create_moderator(body: schemas.ModeratorCreateRequest, request: Request, db: AsyncSession = Depends(get_db), user=Depends(require_admin)):
     require_same_origin(request)
     try:
-        return user_summary(await crud.create_moderator(db, body.username, body.password, body.event_id))
+        moderator = await crud.create_moderator(db, body.username, body.password, body.event_id)
+        await audit(db, request, "MODERATOR_CREATE", user=user, event_id=body.event_id, target_username=body.username)
+        return user_summary(moderator)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc))
 
 
 @app.patch("/admin/moderators/{moderator_id}")
-async def change_moderator(moderator_id: int, body: schemas.ModeratorUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
+async def change_moderator(moderator_id: int, body: schemas.ModeratorUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), user=Depends(require_admin)):
     require_same_origin(request)
-    user = await crud.get_user(db, moderator_id)
-    if user is None or user.role != "moderator":
+    moderator = await crud.get_user(db, moderator_id)
+    if moderator is None or moderator.role != "moderator":
         raise HTTPException(status_code=404, detail="Moderator not found")
-    user = await crud.update_moderator(db, user, password=body.password, active=body.active)
-    return user_summary(user) | {"active": user.active}
+    old_active = moderator.active
+    moderator = await crud.update_moderator(db, moderator, password=body.password, active=body.active)
+    await audit(
+        db,
+        request,
+        "MODERATOR_UPDATE",
+        user=user,
+        event_id=moderator.event_id,
+        target_username=moderator.username,
+        old_value=f"active={old_active}",
+        new_value=f"active={moderator.active}; password_updated={bool(body.password)}",
+    )
+    return user_summary(moderator) | {"active": moderator.active}
+
+
+@app.websocket("/ws/admin")
+async def admin_ws(websocket: WebSocket):
+    user_id = websocket.session.get("user_id") if hasattr(websocket, "session") else None
+    if not user_id:
+        await websocket.close(code=4001)
+        return
+    async with AsyncSessionLocal() as db:
+        user = await crud.get_user(db, user_id)
+        if user is None or user.role != "admin" or not user.active:
+            await websocket.close(code=4003)
+            return
+        boards = await crud.list_gridboards(db)
+    await manager.connect_admin(websocket)
+    try:
+        await websocket.send_text(json.dumps({
+            "type": "admin_event",
+            "event": "gridboards_snapshot",
+            "boards": [{
+                "id": board.id,
+                "display_name": board.display_name or f"Gridboard {board.id}",
+                "mode": board.current_mode,
+                "config": board.current_config,
+                "last_seen": board.last_seen.isoformat() if board.last_seen else None,
+                "connected": board.id in manager.connected_boards(),
+            } for board in boards],
+            "counts": manager.counts(),
+        }))
+        while True:
+            text_msg = await websocket.receive_text()
+            if text_msg == "ping":
+                await websocket.send_text("pong")
+    except WebSocketDisconnect:
+        pass
+    finally:
+        manager.disconnect_admin(websocket)
 
 
 @app.websocket("/ws/{room}")
@@ -371,6 +527,7 @@ async def gridboard_ws(board_id: int, websocket: WebSocket):
             return
         settings = await current_settings(db)
     await manager.connect_gridboard(str(board_id), websocket)
+    await publish_admin_event({"event": "gridboard_presence", "board_id": board.id, "connected": True, "counts": manager.counts()})
     try:
         await websocket.send_text(json.dumps({
             "type": "board_config",
@@ -386,6 +543,7 @@ async def gridboard_ws(board_id: int, websocket: WebSocket):
         pass
     finally:
         manager.disconnect_gridboard(str(board_id), websocket)
+        await publish_admin_event({"event": "gridboard_presence", "board_id": board_id, "connected": board_id in manager.connected_boards(), "counts": manager.counts()})
 
 
 @app.post("/moderator/update")
@@ -402,6 +560,7 @@ async def moderator_update(body: schemas.UpdateRequest, request: Request, db: As
             username=body.username,
             event_id=body.event_id,
             score=body.score,
+            ip_address=client_ip(request),
         )
         event_data = await crud.fetch_event_leaderboard(db, body.event_id)
         payload = json.dumps({
@@ -430,6 +589,7 @@ async def moderator_rename_team(body: schemas.TeamRenameRequest, request: Reques
             old_username=body.old_username,
             new_username=body.new_username,
             event_id=body.event_id,
+            ip_address=client_ip(request),
         )
         event_data = await crud.fetch_event_leaderboard(db, body.event_id)
         payload = json.dumps({
@@ -459,6 +619,7 @@ async def moderator_delete(body: schemas.ScoreDeleteRequest, request: Request, d
             moderator_username=user.username,
             username=body.username,
             event_id=body.event_id,
+            ip_address=client_ip(request),
         )
         if not deleted:
             raise HTTPException(status_code=404, detail="Entry not found")
@@ -492,8 +653,12 @@ async def gridboards(db: AsyncSession = Depends(get_db), _=Depends(require_admin
 
 
 @app.post("/api/gridboard/connect")
-async def connect_gridboard(body: schemas.GridboardConnectRequest, db: AsyncSession = Depends(get_db)):
+async def connect_gridboard(body: schemas.GridboardConnectRequest, request: Request, db: AsyncSession = Depends(get_db)):
+    if GRIDBOARD_REGISTRATION_CODE and body.registration_code != GRIDBOARD_REGISTRATION_CODE:
+        await audit(db, request, "GRIDBOARD_CONNECT_REJECTED", target_username=body.display_name, status="failed")
+        raise HTTPException(status_code=403, detail="Invalid gridboard registration code")
     board = await crud.create_gridboard_connection(db, body.display_name)
+    await publish_admin_event({"event": "gridboards_changed", "board_id": board.id, "counts": manager.counts()})
     logger.info("Gridboard connected: id=%d name=%s", board.id, board.display_name)
     return {
         "gridboard_id": board.id,
@@ -518,32 +683,65 @@ async def gridboard_status(conn: str, db: AsyncSession = Depends(get_db)):
 
 
 @app.delete("/admin/gridboards/{board_id}/disconnect")
-async def disconnect_gridboard(board_id: int, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
+async def disconnect_gridboard(board_id: int, request: Request, db: AsyncSession = Depends(get_db), user=Depends(require_admin)):
+    require_same_origin(request)
     board = await crud.disconnect_gridboard(db, board_id)
     if board is None:
         raise HTTPException(status_code=404, detail="Gridboard not found")
     await manager.disconnect_gridboard_all(str(board_id))
+    await audit(db, request, "GRIDBOARD_DISCONNECT", user=user, metadata={"board_id": board_id, "display_name": board.display_name})
+    await publish_admin_event({"event": "gridboards_changed", "board_id": board_id, "counts": manager.counts()})
     logger.info("Gridboard disconnected: id=%d name=%s", board_id, board.display_name)
     return {"status": "ok"}
 
 
 @app.put("/admin/gridboards/bulk")
-async def bulk_configure_gridboards(body: schemas.GridboardUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
+async def bulk_configure_gridboards(body: schemas.GridboardUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), user=Depends(require_admin)):
     require_same_origin(request)
-    config = body.model_dump(exclude={"mode"}, exclude_none=True)
+    if not body.board_ids:
+        raise HTTPException(status_code=400, detail="Select at least one gridboard")
+    config = body.model_dump(exclude={"mode", "board_ids"}, exclude_none=True)
     results = []
-    for board in await crud.list_gridboards(db):
-        board = await crud.update_gridboard(db, board.id, body.mode, config)
+    failed = []
+    for board_id in body.board_ids:
+        try:
+            board = await crud.update_gridboard(db, board_id, body.mode, config)
+        except Exception as exc:
+            failed.append({"id": board_id, "error": str(exc)})
+            continue
         state = {"id": board.id, "mode": board.current_mode, "config": board.current_config}
         await publish_gridboard_update(board.id, state)
         results.append(state)
-    return results
+    await audit(
+        db,
+        request,
+        "GRIDBOARD_BULK_UPDATE",
+        user=user,
+        new_value=body.mode,
+        status="partial" if failed else "success",
+        metadata={"board_ids": body.board_ids, "updated": [r["id"] for r in results], "failed": failed, "config": config},
+    )
+    await publish_admin_event({"event": "gridboards_changed", "counts": manager.counts()})
+    return {"updated": results, "failed": failed}
 
 
 @app.put("/admin/gridboards/{board_id}")
-async def configure_gridboard(board_id: int, body: schemas.GridboardUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
+async def configure_gridboard(board_id: int, body: schemas.GridboardUpdateRequest, request: Request, db: AsyncSession = Depends(get_db), user=Depends(require_admin)):
     require_same_origin(request)
-    board = await crud.update_gridboard(db, board_id, body.mode, body.model_dump(exclude={"mode"}, exclude_none=True))
+    old = await crud.gridboard_state(db, board_id)
+    old_mode = old.current_mode
+    config = body.model_dump(exclude={"mode", "board_ids"}, exclude_none=True)
+    board = await crud.update_gridboard(db, board_id, body.mode, config)
     state = {"id": board.id, "mode": board.current_mode, "config": board.current_config}
     await publish_gridboard_update(board_id, state)
+    await audit(
+        db,
+        request,
+        "GRIDBOARD_UPDATE",
+        user=user,
+        old_value=old_mode,
+        new_value=body.mode,
+        metadata={"board_id": board_id, "config": config},
+    )
+    await publish_admin_event({"event": "gridboards_changed", "board_id": board_id, "counts": manager.counts()})
     return state

@@ -24,7 +24,7 @@
       --accent: #6366f1;
       --ok: #34d399;
       --danger: #f87171;
-      --radius: 14px;
+      --radius: 8px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -70,7 +70,7 @@
       min-height: 36px;
       padding: 0 12px;
       border: 1px solid var(--border);
-      border-radius: 999px;
+      border-radius: 6px;
       background: var(--panel);
       color: var(--muted);
       font-size: 12px;
@@ -87,7 +87,7 @@
       height: 38px;
       padding: 0;
       min-height: 38px;
-      border-radius: 10px;
+      border-radius: 6px;
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
@@ -143,7 +143,7 @@
     input, select, textarea {
       padding: 13px 13px;
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 6px;
       background: var(--bg);
       color: var(--text);
       font: inherit;
@@ -166,7 +166,7 @@
       min-height: 46px;
       padding: 12px 16px;
       border: 0;
-      border-radius: 11px;
+      border-radius: 6px;
       background: var(--text);
       color: var(--bg);
       font: 700 14px 'Inter', sans-serif;
@@ -185,14 +185,6 @@
       color: var(--text);
       border: 1px solid var(--border-strong);
     }
-    .btn.cancel {
-      flex: 0 0 auto;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 12px 14px;
-    }
-    .btn.cancel:hover { color: var(--danger); border-color: rgba(248, 113, 113, 0.45); }
     .btn.danger {
       flex: 0 0 auto;
       background: rgba(248, 113, 113, 0.14);
@@ -214,7 +206,7 @@
       color: var(--accent);
       background: rgba(99, 102, 241, 0.1);
       padding: 6px 10px;
-      border-radius: 8px;
+      border-radius: 6px;
       border: 1px solid rgba(99, 102, 241, 0.25);
     }
     .edit-hint.show { display: flex; }
@@ -304,7 +296,7 @@
       max-width: 480px;
       width: 100%;
       padding: 12px 15px;
-      border-radius: 12px;
+      border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: rgba(23, 23, 27, 0.96);
       backdrop-filter: blur(10px);
@@ -367,7 +359,6 @@
           <form class="form" id="form-score">
             <div class="edit-hint" id="edit-hint">
               <span id="edit-hint-text">Editing team</span>
-              <span style="font-size:10px; cursor:pointer;" id="btn-cancel-edit" title="Clear selection">✕ Cancel</span>
             </div>
             <label>Team / Participant
               <input id="username" type="text" maxlength="100" autocomplete="off" placeholder="Type team name or tap a row below" required />
@@ -378,7 +369,6 @@
             <div class="form-actions">
               <button class="btn" id="btn-score" type="submit">Add Score</button>
               <button class="btn danger" id="btn-delete" type="button" style="display:none;" title="Delete team score">Delete Score</button>
-              <button class="btn cancel" id="btn-clear" type="button" title="Clear input">Clear</button>
             </div>
           </form>
         </div>
@@ -500,9 +490,6 @@
         renderRows(currentRows);
       }
 
-      $("btn-clear").addEventListener("click", clearForm);
-      $("btn-cancel-edit").addEventListener("click", clearForm);
-
       btnDelete.addEventListener("click", function () {
         if (awaitingEcho) return;
         var uname = (selectedUser || usernameInput.value).trim();
@@ -564,11 +551,7 @@
         if (!row) return;
 
         var user = row.dataset.user;
-        if (selectedUser === user) {
-          clearForm();
-        } else {
-          selectEntryForEdit(user);
-        }
+        selectEntryForEdit(user);
       });
 
       function doMutation(path, payload, desired) {
