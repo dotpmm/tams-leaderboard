@@ -1,8 +1,11 @@
 import hashlib
 import hmac
+import json
 import os
+import re
 import uuid
 from datetime import datetime
+from difflib import SequenceMatcher
 from typing import Any
 
 from sqlalchemy import select
@@ -31,11 +34,11 @@ def verify_password(password: str, stored: str) -> bool:
 
 async def fetch_event_leaderboard(db: AsyncSession, event_id: int) -> list[dict[str, Any]]:
     result = await db.execute(
-        select(Score.username, Score.score)
+        select(Score.username, Score.score, Score.school)
         .where(Score.event_id == event_id)
         .order_by(Score.score.desc())
     )
-    return [{"username": r.username, "score": r.score} for r in result]
+    return [{"username": r.username, "score": r.score, "school": r.school} for r in result]
 
 
 async def log_audit_action(
@@ -87,6 +90,7 @@ async def upsert_score_with_audit(
     event_id: int,
     score: int,
     ip_address: str | None = None,
+    school: str | None = None,
 ) -> tuple[str, str | None, int]:
     existing = await db.scalar(
         select(Score).where(Score.username == username, Score.event_id == event_id)
@@ -96,10 +100,10 @@ async def upsert_score_with_audit(
 
     stmt = (
         pg_insert(Score)
-        .values(username=username, event_id=event_id, score=score)
+        .values(username=username, event_id=event_id, score=score, school=school)
         .on_conflict_do_update(
             constraint="uq_user_event",
-            set_={"score": score},
+            set_={"score": score, "school": school},
         )
     )
     await db.execute(stmt)
@@ -330,3 +334,115 @@ async def touch_gridboard(db: AsyncSession, board_id: int) -> Gridboard:
     board.last_seen = datetime.utcnow()
     await db.commit()
     return board
+
+
+_REGISTRATIONS_CANDIDATES = (
+    os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "finalreglist.json")),
+    "/app/finalreglist.json",
+    os.path.join(os.getcwd(), "finalreglist.json"),
+)
+
+_reg_index: dict[str, Any] | None = None
+_reg_mtime: float | None = None
+
+
+def _locate_registrations_file() -> str | None:
+    for candidate in _REGISTRATIONS_CANDIDATES:
+        if os.path.isfile(candidate):
+            return candidate
+    return None
+
+
+def _load_registrations() -> dict[str, Any]:
+    """Load finalreglist.json once, rebuilding only if the file changes on disk."""
+    global _reg_index, _reg_mtime
+    path = _locate_registrations_file()
+    try:
+        mtime = os.path.getmtime(path) if path else 0.0
+    except OSError:
+        mtime = 0.0
+
+    if _reg_index is not None and _reg_mtime == mtime:
+        return _reg_index
+
+    entries: list[dict[str, Any]] = []
+    if path:
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                raw = json.load(fh)
+            for entry in raw:
+                if not isinstance(entry, dict):
+                    continue
+                name = (entry.get("Member Name") or "").strip()
+                if not name:
+                    continue
+                school = (entry.get("School") or "").strip()
+                norm_parts = _normalize(name).split()
+                entries.append({
+                    "name": name,
+                    "school": school,
+                    "key": name.lower(),
+                    "parts": norm_parts,
+                    "key_norm": " ".join(norm_parts),
+                })
+        except (OSError, ValueError):
+            entries = []
+
+    _reg_index = {"entries": entries, "mtime": mtime}
+    _reg_mtime = mtime
+    return _reg_index
+
+
+def _normalize(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def _score_match(query: str, entry: dict[str, Any]) -> float:
+    key = entry["key"]
+    if query in key:
+        return 100.0 - key.index(query) * 0.1
+
+    parts = entry["parts"]
+    q_words = _normalize(query).split()
+    if q_words and parts:
+        if all(any(wp in p for p in parts) for wp in q_words):
+            score = 60.0
+            for wp in q_words:
+                score += 2.0 + max(len(p) for p in parts if wp in p)
+            return min(99.0, score)
+
+    if entry["key_norm"]:
+        ratio = SequenceMatcher(None, _normalize(query), entry["key_norm"]).ratio()
+        if ratio >= 0.6:
+            return ratio * 60.0
+
+    return 0.0
+
+
+def search_registrations(query: str, limit: int = 8) -> list[dict[str, str]]:
+    q = (query or "").strip().lower()
+    if not q:
+        return []
+    data = _load_registrations()
+    entries = data["entries"]
+    if not entries:
+        return []
+
+    scored = []
+    for entry in entries:
+        score = _score_match(q, entry)
+        if score > 0:
+            scored.append((score, entry))
+
+    if not scored:
+        return []
+    scored.sort(key=lambda pair: (-pair[0], pair[1]["key"]))
+    return [{"name": e["name"], "school": e["school"]} for _, e in scored[:limit]]
+
+
+async def search_registrations_async(query: str, limit: int = 8) -> list[dict[str, str]]:
+    """Run the CPU-bound search off the event loop so many concurrent mods don't stall it."""
+    import asyncio
+    return await asyncio.get_running_loop().run_in_executor(
+        None, search_registrations, query, limit
+    )

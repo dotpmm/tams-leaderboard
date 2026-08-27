@@ -23,6 +23,7 @@ from .config import (
     SESSION_SECRET,
     VALID_ROOMS,
 )
+from .crud import search_registrations_async
 from .events_config import get_event_metadata
 from .db import (
     AsyncSessionLocal,
@@ -283,36 +284,45 @@ def require_same_origin(request: Request) -> None:
         logger.warning("Rejected cross-site request: origin=%s expected=%s", origin, f"{request.url.scheme}://{request.headers.get('host')}")
         raise HTTPException(status_code=403, detail="Cross-site request rejected")
 
+_NO_CACHE = {"Cache-Control": "no-cache"}
+
 
 @app.get("/")
 async def serve_ui():
-    return FileResponse(FRONTEND)
+    return FileResponse(FRONTEND, headers=_NO_CACHE)
 
 
 @app.get("/gridboard")
 async def serve_gridboard():
-    return FileResponse(GRIDBOARD_FRONTEND)
+    return FileResponse(GRIDBOARD_FRONTEND, headers=_NO_CACHE)
 
 
 @app.get("/login")
 async def serve_login():
-    return FileResponse(LOGIN_FRONTEND)
+    return FileResponse(LOGIN_FRONTEND, headers=_NO_CACHE)
 
 
 @app.get("/moderator")
 async def serve_moderator(user=Depends(current_user)):
     if user.role != "moderator":
         raise HTTPException(status_code=403, detail="Moderator access required")
-    return FileResponse(MOD_FRONTEND)
+    return FileResponse(MOD_FRONTEND, headers=_NO_CACHE)
+
 
 @app.get("/admin")
 async def serve_admin(_=Depends(require_admin)):
-    return FileResponse(ADMIN_FRONTEND)
+    return FileResponse(ADMIN_FRONTEND, headers=_NO_CACHE)
 
 
 @app.get("/api/events")
 async def events(db: AsyncSession = Depends(get_db)):
     return await event_metadata_with_details(db)
+
+
+@app.get("/api/registrations/search")
+async def registrations_search(q: str = "", limit: int = 8):
+    limit = max(1, min(limit, 25))
+    return await search_registrations_async(q, limit=limit)
 
 
 @app.get("/api/settings")
@@ -561,6 +571,7 @@ async def moderator_update(body: schemas.UpdateRequest, request: Request, db: As
             event_id=body.event_id,
             score=body.score,
             ip_address=client_ip(request),
+            school=body.school,
         )
         event_data = await crud.fetch_event_leaderboard(db, body.event_id)
         payload = json.dumps({

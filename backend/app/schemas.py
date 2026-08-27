@@ -9,6 +9,7 @@ class UpdateRequest(BaseModel):
     username: str = Field(..., min_length=1, max_length=100)
     event_id: int = Field(..., ge=1, le=EVENT_COUNT)
     score: int = Field(..., ge=0)
+    school: str | None = Field(default=None, max_length=200)
 
 
 class TeamRenameRequest(BaseModel):

@@ -34,6 +34,7 @@ async def init_db() -> None:
         await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS display_name VARCHAR(200) NOT NULL DEFAULT ''"))
         await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS connection_id VARCHAR(36)"))
         await conn.execute(text("ALTER TABLE gridboards ADD COLUMN IF NOT EXISTS connected_at TIMESTAMP"))
+        await conn.execute(text("ALTER TABLE scores ADD COLUMN IF NOT EXISTS school VARCHAR(200)"))
         await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS username VARCHAR(100) NOT NULL DEFAULT ''"))
         await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS role VARCHAR(20)"))
         await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS ip_address VARCHAR(80) NOT NULL DEFAULT ''"))

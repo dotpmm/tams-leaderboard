@@ -14,6 +14,7 @@ class Score(Base):
     username: Mapped[str] = mapped_column(String(100), nullable=False)
     event_id: Mapped[int] = mapped_column(Integer, nullable=False)
     score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    school: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
     __table_args__ = (
         UniqueConstraint("username", "event_id", name="uq_user_event"),

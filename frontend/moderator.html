@@ -161,6 +161,31 @@
 
     .form-actions { display: flex; gap: 8px; }
 
+    .autocomplete { position: relative; }
+    .ac-list {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--panel2);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      max-height: 240px;
+      overflow-y: auto;
+      position: absolute;
+      z-index: 30;
+      left: 0;
+      right: 0;
+    }
+    .ac-item {
+      padding: 9px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .ac-item:hover, .ac-item.hl { background: rgba(99, 102, 241, 0.18); }
+    .ac-name { font-weight: 600; color: var(--text); font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+    .ac-school { font-size: 11px; color: var(--muted2); margin-top: 2px; overflow-wrap: anywhere; }
+
     .btn {
       flex: 1;
       min-height: 46px;
@@ -257,6 +282,13 @@
       line-height: 1.35;
       overflow-wrap: anywhere;
       word-break: break-word;
+    }
+    .user-school {
+      display: block;
+      font-size: 11px;
+      color: var(--muted2);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
     }
     .score-col { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
     .score-val {
@@ -361,7 +393,13 @@
               <span id="edit-hint-text">Editing team</span>
             </div>
             <label>Team / Participant
-              <input id="username" type="text" maxlength="100" autocomplete="off" placeholder="Type team name or tap a row below" required />
+              <div class="autocomplete" id="ac-wrap">
+                <input id="username" type="text" maxlength="100" autocomplete="off" placeholder="Type team name or tap a row below" required />
+                <ul class="ac-list" id="ac-list" role="listbox" hidden></ul>
+              </div>
+            </label>
+            <label>School
+              <input id="school" type="text" maxlength="200" autocomplete="off" placeholder="Auto-fills when you pick a name" />
             </label>
             <label>Score
               <input id="score" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required />
@@ -397,8 +435,9 @@
       var $ = function (id) { return document.getElementById(id); };
       var dot = $("dot"), statusEl = $("status"), boardEl = $("board"),
           countEl = $("count"), eventName = $("event-name"), eventSub = $("event-sub"), eventIdEl = $("event-id"),
-          usernameInput = $("username"), scoreInput = $("score"), btnScore = $("btn-score"), btnDelete = $("btn-delete"),
-          editHint = $("edit-hint"), editHintText = $("edit-hint-text"), formHeading = $("form-heading");
+          usernameInput = $("username"), scoreInput = $("score"), schoolInput = $("school"), btnScore = $("btn-score"), btnDelete = $("btn-delete"),
+          editHint = $("edit-hint"), editHintText = $("edit-hint-text"), formHeading = $("form-heading"),
+          acList = $("ac-list");
 
       var ws = null;
       var reconnTimer = null;
@@ -407,9 +446,14 @@
       var meta = null;
       var currentRows = [];
       var selectedUser = null;
+      var selectedSchool = null;
       var awaitingEcho = false;
       var echoTimer = null;
       var mutation = null;
+      var acTimer = null;
+      var acItems = [];
+      var acIndex = -1;
+      var schoolEdited = false;
 
       function escHtml(s) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -441,10 +485,12 @@
           var rank = i + 1;
           var rankCls = rank <= 3 ? " rank-" + rank : "";
           var sel = selectedUser === entry.username ? " selected" : "";
+          var schoolHtml = entry.school ? '<span class="user-school">' + escHtml(entry.school) + '</span>' : '';
           return '<li class="row' + sel + '" data-user="' + escHtml(entry.username) + '">' +
             '<span class="rank' + rankCls + '">' + rank + '</span>' +
             '<div class="user-col">' +
               '<span class="user-name">' + escHtml(entry.username) + '</span>' +
+              schoolHtml +
             '</div>' +
             '<div class="score-col">' +
               '<span class="row-tap-hint">Tap to edit</span>' +
@@ -460,8 +506,12 @@
         if (!entry) return;
 
         selectedUser = entry.username;
+        selectedSchool = entry.school || null;
+        schoolEdited = true;
         usernameInput.value = entry.username;
+        schoolInput.value = entry.school || "";
         scoreInput.value = entry.score;
+        closeAutocomplete();
 
         btnScore.textContent = "Update Score";
         btnDelete.style.display = "inline-flex";
@@ -481,14 +531,122 @@
 
       function clearForm() {
         selectedUser = null;
+        selectedSchool = null;
+        schoolEdited = false;
         usernameInput.value = "";
+        schoolInput.value = "";
         scoreInput.value = "";
+        closeAutocomplete();
         btnScore.textContent = "Add Score";
         btnDelete.style.display = "none";
         editHint.classList.remove("show");
         formHeading.textContent = "Add / Update Score";
         renderRows(currentRows);
       }
+
+      function renderAutocomplete(items) {
+        acItems = items || [];
+        acIndex = -1;
+        if (!acItems.length) { acList.hidden = true; acList.innerHTML = ""; return; }
+        acList.innerHTML = acItems.map(function (it, i) {
+          return '<li class="ac-item' + (i === acIndex ? " hl" : "") + '" data-index="' + i + '">' +
+            '<div class="ac-name">' + escHtml(it.name) + '</div>' +
+            (it.school ? '<div class="ac-school">' + escHtml(it.school) + '</div>' : '') +
+          '</li>';
+        }).join("");
+        acList.hidden = false;
+      }
+
+      function closeAutocomplete() {
+        clearTimeout(acTimer);
+        acTimer = null;
+        acItems = [];
+        acIndex = -1;
+        acList.hidden = true;
+        acList.innerHTML = "";
+      }
+
+      function selectAutocompleteItem(it) {
+        usernameInput.value = it.name;
+        selectedSchool = it.school || null;
+        schoolEdited = true;
+        schoolInput.value = it.school || "";
+        closeAutocomplete();
+        scoreInput.focus();
+      }
+
+      function runSearch(query) {
+        var q = query.trim().toLowerCase();
+        if (!q) { closeAutocomplete(); return; }
+        acTimer = null;
+        fetch("/api/registrations/search?q=" + encodeURIComponent(q) + "&limit=8")
+          .then(function (res) { return res.json(); })
+          .then(function (list) {
+            renderAutocomplete(list);
+            if (schoolEdited) return;
+            // Auto-fill school only when the typed name exactly matches a known registration.
+            if (list && list.length) {
+              var qLower = q;
+              var exact = list.filter(function (it) { return it.name.toLowerCase() === qLower; });
+              if (exact.length === 1) schoolInput.value = exact[0].school || "";
+            } else {
+              schoolInput.value = "";
+            }
+          })
+          .catch(function () { acList.hidden = true; acList.innerHTML = ""; });
+      }
+
+      usernameInput.addEventListener("input", function () {
+        selectedSchool = null;
+        selectedUser = null;
+        schoolEdited = false;
+        clearTimeout(acTimer);
+        acTimer = setTimeout(function () { runSearch(usernameInput.value); }, 180);
+      });
+
+      schoolInput.addEventListener("input", function () {
+        schoolEdited = true;
+        selectedSchool = schoolInput.value.trim() || null;
+      });
+
+      usernameInput.addEventListener("focus", function () {
+        if (usernameInput.value.trim()) runSearch(usernameInput.value);
+      });
+
+      usernameInput.addEventListener("keydown", function (e) {
+        if (acList.hidden || !acItems.length) {
+          if (e.key === "Escape") closeAutocomplete();
+          return;
+        }
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          acIndex = (acIndex + 1) % acItems.length;
+          renderAutocomplete(acItems);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          acIndex = (acIndex - 1 + acItems.length) % acItems.length;
+          renderAutocomplete(acItems);
+        } else if (e.key === "Enter") {
+          if (acIndex >= 0 && acItems[acIndex]) {
+            e.preventDefault();
+            selectAutocompleteItem(acItems[acIndex]);
+          }
+        } else if (e.key === "Escape") {
+          closeAutocomplete();
+        }
+      });
+
+      acList.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+        var item = e.target.closest(".ac-item");
+        if (!item) return;
+        var it = acItems[Number(item.dataset.index)];
+        if (it) selectAutocompleteItem(it);
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest("#ac-wrap")) closeAutocomplete();
+      });
 
       btnDelete.addEventListener("click", function () {
         if (awaitingEcho) return;
@@ -602,6 +760,8 @@
         if (!Number.isInteger(scoreVal) || scoreVal < 0) { showToast("Enter a valid score (whole number, 0+).", "err"); return; }
 
         var payload = { username: uname, event_id: Number(assignedEvent), score: scoreVal };
+        var schoolVal = schoolInput.value.trim();
+        if (schoolVal) payload.school = schoolVal;
         btnScore.disabled = true;
         doMutation("/moderator/update", payload, function (data) {
           return data.some(function (u) { return u.username === uname && Number(u.score) === scoreVal; });
