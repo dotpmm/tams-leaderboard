@@ -62,7 +62,11 @@
     main { max-width: 1200px; margin: auto; padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
     .tab-content { display: none; }
     .tab-content.active { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+    .mod-layout.active { display: block; }
+    .mod-top { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+    .layout-divider { border: 0; border-top: 1px solid #232323; margin: 0 0 16px; }
     @media (max-width: 860px) { .tab-content.active { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .mod-top { grid-template-columns: 1fr; } }
 
     section { border: 1px solid #232323; border-radius: 8px; background: #0b0b0b; overflow: hidden; margin-bottom: 16px; }
     .head {
@@ -268,8 +272,8 @@
   </header>
 
   <main>
-    <div class="tab-content active" id="tab-mod">
-      <div>
+    <div class="tab-content active mod-layout" id="tab-mod">
+      <div class="mod-top">
         <section>
           <div class="head">Create Moderator</div>
           <div class="body">
@@ -282,9 +286,6 @@
             </form>
           </div>
         </section>
-      </div>
-
-      <div>
         <section>
           <div class="head">
             <span>Live Connection Statistics</span>
@@ -292,7 +293,22 @@
           </div>
           <div class="body metrics" id="metrics">Loading stats…</div>
         </section>
+      </div>
 
+      <hr class="layout-divider">
+      <section>
+        <div class="head">Moderator Activity Audit Logs</div>
+        <div class="body" style="max-height: 420px; overflow-y: auto; padding:0;">
+          <table class="table-card">
+            <thead>
+              <tr><th>Time</th><th>User</th><th>IP Address</th><th>Action</th><th>Target</th><th>Details</th></tr>
+            </thead>
+            <tbody id="audit-logs-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <hr class="layout-divider">
         <section>
           <div class="head">Moderator Accounts</div>
           <div class="body" style="padding:0;">
@@ -305,17 +321,6 @@
           </div>
         </section>
 
-        <section>
-          <div class="head">Moderator Activity Audit Logs</div>
-          <div class="body" style="max-height: 420px; overflow-y: auto; padding:0;">
-            <table class="table-card">
-              <thead>
-                <tr><th>Time</th><th>User</th><th>IP Address</th><th>Action</th><th>Target</th><th>Details</th></tr>
-              </thead>
-              <tbody id="audit-logs-table"></tbody>
-            </table>
-          </div>
-        </section>
       </div>
     </div>
 
