@@ -208,7 +208,6 @@
       .actions-cell .icon-action { min-height: 44px; width: 44px; }
     }
 
-    .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
     .board-card {
       padding: 11px;
       border: 1px solid #232323;
@@ -259,6 +258,140 @@
     @media (prefers-reduced-motion: reduce) {
       .live-tag .ldot, .tab-btn, button { animation: none !important; }
       button:active { transform: none; }
+    }
+
+    .gb-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .gb-search {
+      padding: 10px 12px;
+      border: 1px solid #232323;
+      border-radius: 6px;
+      background: #000;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      width: 100%;
+    }
+    .gb-search:focus { outline: 2px solid #fff; outline-offset: 1px; }
+
+    .gb-section-title {
+      font-size: 12px;
+      color: #a3a3a3;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 6px 2px 2px;
+      border-bottom: 1px solid #232323;
+    }
+    .gb-node {
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      background: #050505;
+      overflow: hidden;
+    }
+    .gb-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gb-row:hover { background: #111; }
+    .gb-row .gb-checkbox {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      border: 2px solid #525252;
+      border-radius: 5px;
+      background: #000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-weight: 900;
+      font-size: 12px;
+      transition: background .15s, border-color .15s;
+    }
+    .gb-row .gb-checkbox.checked { background: #fff; border-color: #fff; }
+    .gb-row .gb-checkbox.indeterminate { background: transparent; border-color: #fff; }
+    .gb-row .gb-checkbox.indeterminate::after { content: '—'; color: #fff; font-weight: 800; }
+    .gb-row .gb-labels { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .gb-row .gb-label { font-size: 13px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gb-row .gb-sub { font-size: 11px; color: #a3a3a3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gb-row .gb-count { font-size: 11px; color: #a3a3a3; flex-shrink: 0; }
+    .gb-row .gb-caret {
+      width: 18px; height: 18px; flex-shrink: 0; background: transparent; border: 0; color: #a3a3a3;
+      cursor: pointer; font-size: 12px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+      transition: transform .15s;
+    }
+    .gb-row .gb-caret.open { transform: rotate(90deg); }
+    .gb-children { border-top: 1px solid #202020; }
+    .gb-children .gb-node { border: 0; border-bottom: 1px solid #1c1c1c; border-radius: 0; background: transparent; }
+    .gb-children .gb-row { padding-left: 34px; }
+    .gb-hidden { display: none !important; }
+
+    .gb-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .gb-badge.online { color: #86efac; background: rgba(52,211,153,.14); }
+    .gb-badge.offline { color: #f87171; background: rgba(248,113,113,.12); }
+    .gb-mode-tag { font-size: 11px; color: #e5e5e5; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .fw-editor { display: grid; gap: 10px; }
+    .fw-entry { display: grid; grid-template-columns: 42px 1fr 1fr; gap: 8px; align-items: center; }
+    .fw-entry input { font-size: 14px; }
+    .fw-rank-pill { font-weight: 800; font-size: 14px; text-align: center; }
+    .fw-medal-pill { font-size: 16px; text-align: center; }
+    @media (max-width: 640px) { .fw-entry { grid-template-columns: 34px 1fr; } .fw-entry .fw-desc-a { grid-column: 1 / -1; } }
+
+    /* ===== Mobile-first polish (phone-native, for the roaming admin) ===== */
+    @media (max-width: 640px) {
+      header { flex-wrap: wrap; gap: 8px 12px; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; }
+      header h1 { width: 100%; font-size: 14px; }
+      .nav-tabs {
+        width: 100%;
+        max-width: none;
+        margin-left: 0;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 6px;
+        border-radius: 10px;
+      }
+      .tab-btn { min-height: 48px; font-size: 12.5px; padding: 8px 6px; border-radius: 8px; }
+
+      main { padding: 14px 12px calc(20px + env(safe-area-inset-bottom, 0px)); }
+      .tab-content.active, .mod-top { gap: 12px; }
+      section { border-radius: 10px; margin-bottom: 14px; }
+      .head { padding: 13px 14px; }
+      .body { padding: 14px; }
+      .body > form { gap: 12px; }
+      form > button { width: 100%; min-height: 48px; }
+      #btn-select-all { width: auto; min-height: 40px; min-width: 108px; font-size: 12px; padding: 8px 12px; }
+
+      .gb-picker { max-height: 46vh; padding-right: 2px; }
+      .gb-section-title { font-size: 11px; }
+      .gb-row { min-height: 48px; padding: 10px 12px; }
+      .gb-row .gb-checkbox { width: 22px; height: 22px; border-radius: 6px; font-size: 13px; }
+      .gb-row .gb-caret { width: 26px; height: 26px; font-size: 14px; }
+      .gb-children .gb-row { padding-left: 44px; }
+      .gb-row .gb-label { font-size: 14px; }
+      .gb-row .gb-sub, .gb-row .gb-count { font-size: 12px; }
+
+      .current-mode b { font-size: 13px; word-break: break-word; }
+
+      .fw-editor { gap: 12px; }
+      .fw-entry input { font-size: 16px; }
     }
   </style>
 </head>
@@ -332,7 +465,9 @@
             <button id="btn-select-all" onclick="toggleSelectAll()" type="button">Select All</button>
           </div>
           <div class="body">
-            <div class="board-grid" id="boards-grid"></div>
+            <input id="gb-search" class="gb-search" type="search" placeholder="Search gridboards…" autocomplete="off">
+            <div style="height:10px"></div>
+            <div class="gb-picker" id="gb-picker"></div>
           </div>
         </section>
       </div>
@@ -356,6 +491,7 @@
                   <option value="single_leaderboard">Single leaderboard</option>
                   <option value="multi_leaderboard">Multi-leaderboard (max 8)</option>
                   <option value="winner">Winner</option>
+                  <option value="final_winner">Final Winner</option>
                   <option value="tams">TAMS</option>
                 </select>
               </label>
@@ -368,6 +504,11 @@
               <label class="gb-time-field hidden">Start Time<input id="gb-start" placeholder="15:30"></label>
               <label class="gb-tams-title-field hidden">TAMS Title<input id="gb-tams-title" maxlength="120" placeholder="Events will be back soon"></label>
               <label class="gb-tams-desc-field hidden">TAMS Description<textarea id="gb-tams-description" maxlength="1000" placeholder="Add a campus announcement or temporary information."></textarea></label>
+
+              <div class="gb-fw-field hidden">
+                <label>Final Winners (ranks 1-5)</label>
+                <div class="fw-editor" id="fw-editor"></div>
+              </div>
 
               <button id="btn-apply-gb">Apply Configuration</button>
               <div class="notice" id="gb-notice" role="alert"></div>
@@ -398,6 +539,8 @@
     let lastSelectedBoardId = null;
     let boardsList = [];
     let eventsList = [];
+    let venuesList = [];
+    let gbSearch = '';
 
     const BACKGROUNDS = [];
     const TRAILER_EVENT_IDS = [8, 9, 11, 12, 13, 14, 19, 20, 21];
@@ -415,6 +558,7 @@
       multi_event: 'Multi-Leaderboard',
       upcoming_event: 'Next Event',
       winner: 'Winner',
+      final_winner: 'Final Winner',
       tams: 'TAMS'
     };
 
@@ -559,23 +703,64 @@
       }
     });
 
-    function toggleSelectAll() {
-      const selectingAll = selectedBoardIds.length !== boardsList.length;
-      selectedBoardIds = selectingAll ? boardsList.map(b => b.id) : [];
-      lastSelectedBoardId = selectedBoardIds.at(-1) || null;
-      const btn = document.getElementById('btn-select-all');
-      btn.classList.toggle('active', selectingAll);
-      btn.textContent = selectingAll ? 'Deselect All' : 'Select All';
-      updateGbTitle();
-      renderGbBoards();
-    }
+    function boardById(id) { return boardsList.find(x => x.id === id); }
 
     function selectedBoards() {
-      return selectedBoardIds.map(id => boardsList.find(x => x.id === id)).filter(Boolean);
+      return selectedBoardIds.map(id => boardById(id)).filter(Boolean);
     }
 
     function modeLabel(mode) {
       return MODE_LABELS[mode] || String(mode || 'Unknown').replaceAll('_', ' ');
+    }
+
+    function eventBoards(eventId) {
+      return boardsList.filter(b => b.event_id === eventId);
+    }
+
+    function venueBoards(venueName) {
+      return boardsList.filter(b => (b.venue || '').toLowerCase() === (venueName || '').toLowerCase());
+    }
+
+    function allEventBoardIds() {
+      const ids = [];
+      boardsList.forEach(b => { if (b.event_id != null) ids.push(b.id); });
+      return [...new Set(ids)];
+    }
+
+    function selectionState(ids) {
+      if (!ids.length) return 'none';
+      const selCount = ids.filter(id => selectedBoardIds.includes(id)).length;
+      if (selCount === 0) return 'none';
+      if (selCount === ids.length) return 'all';
+      return 'partial';
+    }
+
+    function toggleBoardId(id) {
+      selectedBoardIds = selectedBoardIds.includes(id)
+        ? selectedBoardIds.filter(x => x !== id)
+        : [...selectedBoardIds, id];
+    }
+
+    function toggleGroup(ids) {
+      const st = selectionState(ids);
+      if (st === 'all') {
+        selectedBoardIds = selectedBoardIds.filter(id => !ids.includes(id));
+      } else {
+        selectedBoardIds = [...new Set([...selectedBoardIds, ...ids])];
+      }
+    }
+
+    function toggleSelectAll() {
+      const allIds = boardsList.map(b => b.id);
+      const st = selectionState(allIds);
+      if (st === 'all') {
+        selectedBoardIds = [];
+      } else {
+        selectedBoardIds = [...allIds];
+      }
+      lastSelectedBoardId = selectedBoardIds.at(-1) || null;
+      updateGbTitle();
+      renderGbPicker();
     }
 
     function updateGbTitle() {
@@ -604,50 +789,182 @@
     }
 
     async function disconnectBoard(id) {
-      const b = boardsList.find(x => x.id === id);
+      const b = boardById(id);
       const name = b ? b.display_name : `Gridboard ${id}`;
       if (!confirm(`Disconnect "${name}"? The screen will stop receiving updates.`)) return;
       try {
         await api(`/admin/gridboards/${id}/disconnect`, { method: 'DELETE' });
-        boardsList = await api('/admin/gridboards');
-        renderGbBoards();
+        const groups = await api('/api/gridboard/groups');
+        boardsList = groups.boards;
+        venuesList = groups.venues || [];
         selectedBoardIds = selectedBoardIds.filter(x => x !== id);
         updateGbTitle();
+        renderGbPicker();
       } catch (err) {
         alert(err.message);
       }
     }
 
-    function renderGbBoards() {
-      const grid = document.getElementById('boards-grid');
-      if (!boardsList.length) {
-        grid.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:12px;text-align:center;">No gridboards connected yet. Open /gridboard/event_13 (or /gridboard) on any device to register one.</div>';
-        return;
-      }
-      grid.innerHTML = boardsList.map(b => {
-        const cls = selectedBoardIds.includes(b.id) ? 'board-card selected' : 'board-card';
-        const title = b.event_id ? `Event ${escHtml(b.event_id)}` : escHtml(b.display_name);
-        const eventInfo = b.event_id
-          ? `<div style="display:flex;flex-direction:column;gap:1px;min-width:0;overflow:hidden;">
-              <span style="font-size:11px;line-height:1.35;">${escHtml(b.event_name)}</span>
-              <span class="muted" style="font-size:11px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(b.venue)}">Venue: ${escHtml(b.venue)}</span>
-            </div>`
-          : '';
-        return `<div class="${cls}" data-id="${b.id}" tabindex="0" role="button" aria-pressed="${selectedBoardIds.includes(b.id)}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${title}</b>
-            <span class="status-dot ${b.connected ? 'online' : ''}"></span>
+    function matchesSearch(b) {
+      if (!gbSearch) return true;
+      const q = gbSearch.toLowerCase();
+      return (b.display_name || '').toLowerCase().includes(q)
+        || (b.event_name || '').toLowerCase().includes(q)
+        || (b.venue || '').toLowerCase().includes(q)
+        || (b.event_id != null ? `event ${b.event_id}`.includes(q) : false)
+        || String(b.id).includes(q);
+    }
+
+    function renderGbPicker() {
+      const picker = document.getElementById('gb-picker');
+      const selCount = selectedBoardIds.length;
+      const total = boardsList.length;
+      const allSel = total && selCount === total;
+
+      const header = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:12px;color:#a3a3a3;font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Selection scope</span>
+        <span style="font-size:12px;color:#86efac;font-weight:700;" id="scope-count">${selCount} / ${total} selected</span>
+      </div>`;
+
+      const eventsWithBoards = eventsList.filter(ev => eventBoards(ev.id).length > 0);
+      const venuesWithBoards = venuesList.filter(v => venueBoards(v.venue).length > 0);
+
+      let html = header;
+
+      html += renderAllNode();
+      html += `<div class="gb-section-title">Events (${eventsWithBoards.length})</div>`;
+      if (!eventsWithBoards.length) html += `<div class="muted" style="padding:6px 2px;">No event gridboards connected.</div>`;
+      html += eventsWithBoards.map(ev => renderEventNode(ev)).join('');
+
+      html += `<div class="gb-section-title">Venues (${venuesWithBoards.length})</div>`;
+      if (!venuesWithBoards.length) html += `<div class="muted" style="padding:6px 2px;">No venue information available.</div>`;
+      html += venuesWithBoards.map(v => renderVenueNode(v)).join('');
+
+      picker.innerHTML = html;
+      bindPickerEvents();
+    }
+
+    function renderAllNode() {
+      const allIds = boardsList.map(b => b.id);
+      const st = selectionState(allIds);
+      return `<div class="gb-node">
+        <div class="gb-row" data-group="all">
+          <span class="gb-checkbox ${st === 'all' ? 'checked' : (st === 'partial' ? 'indeterminate' : '')}"></span>
+          <div class="gb-labels"><span class="gb-label">All Gridboards</span></div>
+          <span class="gb-count">${boardsList.length} displays</span>
+        </div>
+      </div>`;
+    }
+
+    function renderEventNode(ev) {
+      const ids = eventBoards(ev.id).map(b => b.id);
+      const st = selectionState(ids);
+      const visible = ids.some(id => matchesSearch(boardById(id)));
+      const rows = eventBoards(ev.id)
+        .filter(b => matchesSearch(b))
+        .map(b => renderBoardRow(b, false));
+      const eName = ev.name || `Event ${ev.event_id}`;
+      const matches = ev.id != null && `event ${ev.id}`.includes(gbSearch);
+      return `<div class="gb-node ${visible ? '' : 'gb-hidden'}">
+        <div class="gb-row" data-group="event-${ev.event_id}">
+          <span class="gb-checkbox ${st === 'all' ? 'checked' : (st === 'partial' ? 'indeterminate' : '')}"></span>
+          <div class="gb-labels">
+            <span class="gb-label">${escHtml(ev.name || `Event ${ev.event_id}`)}</span>
+            <span class="gb-sub">${escHtml(ev.venue || 'Venue n/a')}</span>
           </div>
-          ${eventInfo}
-          <span class="board-mode">${escHtml(modeLabel(b.mode))}</span>
-          <span class="muted">${b.connected ? 'Connected' : 'Offline'}</span>
-          ${b.connected ? `<button class="icon-action off" data-disconnect="${b.id}" title="Disconnect" aria-label="Disconnect ${escHtml(title)}" style="align-self:flex-end;margin-top:4px;" onclick="event.stopPropagation();disconnectBoard(${b.id})">${ICON_POWER}</button>` : ''}
-        </div>`;
-      }).join('');
+          <span class="gb-count">${ids.length} display${ids.length !== 1 ? 's' : ''}</span>
+          ${rows.length ? `<button class="gb-caret open" data-caret="" type="button" aria-label="Expand event">▸</button>` : ''}
+        </div>
+        ${rows.length ? `<div class="gb-children">${rows.join('')}</div>` : ''}
+      </div>`;
+    }
+
+    function renderVenueNode(v) {
+      const ids = venueBoards(v.venue).map(b => b.id);
+      const st = selectionState(ids);
+      const visible = ids.some(id => matchesSearch(boardById(id)));
+      const boards = venueBoards(v.venue);
+      const rows = boards
+        .filter(b => matchesSearch(b))
+        .map(b => renderBoardRow(b, false));
+      return `<div class="gb-node ${visible ? '' : 'gb-hidden'}">
+        <div class="gb-row" data-group="venue-${v.venue}">
+          <span class="gb-checkbox ${st === 'all' ? 'checked' : (st === 'partial' ? 'indeterminate' : '')}"></span>
+          <div class="gb-labels">
+            <span class="gb-label">${escHtml(v.venue)}</span>
+            <span class="gb-sub">${v.event_ids.length} event${v.event_ids.length !== 1 ? 's' : ''}</span>
+          </div>
+          <span class="gb-count">${ids.length} display${ids.length !== 1 ? 's' : ''}</span>
+          ${rows.length ? `<button class="gb-caret open" data-caret="" type="button" aria-label="Expand venue">▸</button>` : ''}
+        </div>
+        ${rows.length ? `<div class="gb-children">${rows.join('')}</div>` : ''}
+      </div>`;
+    }
+
+    function renderBoardRow(b, indent) {
+      const st = selectedBoardIds.includes(b.id);
+      const mode = modeLabel(b.mode);
+      const name = b.event_id != null ? b.display_name : (b.display_name || `Gridboard ${b.id}`);
+      return `<div class="gb-node ${matchesSearch(b) ? '' : 'gb-hidden'}">
+        <div class="gb-row" data-board="${b.id}">
+          <span class="gb-checkbox ${st ? 'checked' : ''}"></span>
+          <div class="gb-labels">
+            <span class="gb-label">${escHtml(name)}</span>
+            <span class="gb-sub">${b.event_id ? `${escHtml(b.event_name || `Event ${b.event_id}`)} · ${escHtml(b.venue || 'Venue n/a')}` : ''}</span>
+          </div>
+          <span class="gb-count">${b.connected ? '<span class="gb-badge online">Live</span>' : '<span class="gb-badge offline">Offline</span>'} ${mode}</span>
+          ${b.connected ? `<button class="icon-action off" data-disconnect="${b.id}" title="Disconnect" aria-label="Disconnect ${escHtml(name)}" onclick="event.stopPropagation();disconnectBoard(${b.id})" style="min-height:28px;width:28px;">${ICON_POWER}</button>` : ''}
+        </div>
+      </div>`;
+    }
+
+    function bindPickerEvents() {
+      document.querySelectorAll('#gb-picker .gb-row[data-group]').forEach(row => {
+        row.addEventListener('click', (e) => {
+          const groupKey = row.dataset.group;
+          if (groupKey === 'all') {
+            toggleSelectAll();
+          } else if (groupKey.startsWith('event-')) {
+            const evId = +groupKey.slice(6);
+            toggleGroup(eventBoards(evId).map(b => b.id));
+            lastSelectedBoardId = eventBoards(evId).find(b => selectedBoardIds.includes(b.id))?.id || null;
+          } else if (groupKey.startsWith('venue-')) {
+            const venueName = groupKey.slice(6);
+            const v = venuesList.find(vv => vv.venue === venueName);
+            toggleGroup(venueBoards(venueName).map(b => b.id));
+            lastSelectedBoardId = venueBoards(venueName).find(b => selectedBoardIds.includes(b.id))?.id || null;
+            void v;
+          }
+          updateGbTitle();
+          renderGbPicker();
+        });
+      });
+      document.querySelectorAll('#gb-picker .gb-row[data-board]').forEach(row => {
+        row.addEventListener('click', (e) => {
+          const id = +row.dataset.board;
+          toggleBoardId(id);
+          lastSelectedBoardId = id;
+          updateGbTitle();
+          populateGbFromBoard(id);
+          renderGbPicker();
+        });
+      });
+      document.querySelectorAll('#gb-picker .gb-caret').forEach(caret => {
+        caret.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const parent = caret.closest('.gb-row');
+          const children = parent ? parent.nextElementSibling : null;
+          if (!children || !children.classList.contains('gb-children')) return;
+          const open = children.classList.toggle('gb-hidden');
+          caret.classList.toggle('open', !open);
+          caret.textContent = open ? '▸' : '▾';
+        });
+      });
+      document.querySelectorAll('#gb-picker .status-dot').forEach(d => d.remove());
     }
 
     function populateGbFromBoard(id) {
-      const b = boardsList.find(x => x.id === id);
+      const b = boardById(id);
       if (!b) return;
       document.getElementById('gb-mode').value = b.mode;
       const c = b.config || {};
@@ -660,6 +977,7 @@
       document.getElementById('gb-tams-title').value = c.title || 'Events will be back soon';
       document.getElementById('gb-tams-description').value = c.description || '';
       document.querySelectorAll('#gb-events input').forEach(x => x.checked = (c.event_ids || []).includes(+x.value));
+      renderFwEditor(c.final_winners || []);
       gbFields();
     }
 
@@ -673,14 +991,27 @@
           selectedBoardIds = [...new Set([...selectedBoardIds, ...ids.slice(start, end + 1)])];
         }
       } else {
-        selectedBoardIds = selectedBoardIds.includes(id)
-          ? selectedBoardIds.filter(x => x !== id)
-          : [...selectedBoardIds, id];
+        toggleBoardId(id);
       }
       lastSelectedBoardId = id;
       updateGbTitle();
       populateGbFromBoard(selectedBoardIds.at(-1) || id);
-      renderGbBoards();
+      renderGbPicker();
+    }
+
+    const FW_MEDALS = ['🥇', '🥈', '🥉', '🏅', '🏅'];
+    function renderFwEditor(winners) {
+      const editor = document.getElementById('fw-editor');
+      const map = {};
+      (winners || []).forEach(w => { map[Number(w.rank)] = w; });
+      editor.innerHTML = [1, 2, 3, 4, 5].map(rank => {
+        const w = map[rank];
+        return `<div class="fw-entry">
+          <span class="fw-medal-pill">${FW_MEDALS[rank - 1]}</span>
+          <input data-fw-rank="${rank}" data-fw-field="school" placeholder="School name" value="${escHtml(w ? w.school : '')}">
+          <input data-fw-rank="${rank}" data-fw-field="description" placeholder="One-line description" value="${escHtml(w ? w.description : '')}">
+        </div>`;
+      }).join('');
     }
 
     function gbFields() {
@@ -693,21 +1024,17 @@
       document.querySelector('.gb-time-field').classList.toggle('hidden', mode !== 'next_event');
       document.querySelector('.gb-tams-title-field').classList.toggle('hidden', mode !== 'tams');
       document.querySelector('.gb-tams-desc-field').classList.toggle('hidden', mode !== 'tams');
+      document.querySelector('.gb-fw-field').classList.toggle('hidden', mode !== 'final_winner');
     }
 
-    document.getElementById('boards-grid').addEventListener('click', e => {
-      const card = e.target.closest('.board-card');
-      if (card && card.dataset.id) chooseGb(+card.dataset.id, e);
-    });
-    document.getElementById('boards-grid').addEventListener('keydown', e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const card = e.target.closest('.board-card');
-      if (!card || !card.dataset.id) return;
-      e.preventDefault();
-      chooseGb(+card.dataset.id, e);
+    document.getElementById('gb-mode').addEventListener('change', gbFields);
+
+    document.getElementById('gb-search').addEventListener('input', e => {
+      gbSearch = e.target.value.trim();
+      renderGbPicker();
     });
 
-    document.getElementById('gb-mode').addEventListener('change', gbFields);
+    document.getElementById('fw-editor').addEventListener('input', () => {});
 
     async function loadHeaderSetting() {
       try {
@@ -727,13 +1054,15 @@
         if (msg.type !== 'admin_event') return;
         if (msg.event === 'gridboards_snapshot' && Array.isArray(msg.boards)) {
           boardsList = msg.boards;
-          renderGbBoards();
+          renderGbPicker();
           updateGbTitle();
         }
         if (msg.event === 'gridboards_changed' || msg.event === 'gridboard_presence') {
-          boardsList = await api('/admin/gridboards');
+          const groups = await api('/api/gridboard/groups');
+          boardsList = groups.boards;
+          venuesList = groups.venues || [];
           selectedBoardIds = selectedBoardIds.filter(id => boardsList.some(b => b.id === id));
-          renderGbBoards();
+          renderGbPicker();
           updateGbTitle();
           loadStats();
         }
@@ -785,6 +1114,18 @@
         payload.title = document.getElementById('gb-tams-title').value.trim() || 'Events will be back soon';
         payload.description = document.getElementById('gb-tams-description').value.trim();
       }
+      if (mode === 'final_winner') {
+        const winners = [];
+        document.querySelectorAll('#fw-editor [data-fw-rank]').forEach(inp => {
+          const rank = +inp.dataset.fwRank;
+          const key = inp.dataset.fwField;
+          const val = inp.value.trim();
+          let entry = winners.find(w => w.rank === rank);
+          if (!entry) { entry = { rank, school: '', description: '' }; winners.push(entry); }
+          entry[key] = val;
+        });
+        payload.final_winners = winners.filter(w => w.school);
+      }
 
       try {
         if (!selectedBoardIds.length) throw new Error('Select at least one gridboard.');
@@ -825,15 +1166,21 @@
 
       await loadHeaderSetting();
       await loadModerators(events);
-      boardsList = await api('/admin/gridboards');
-      renderGbBoards();
+      const groups = await api('/api/gridboard/groups');
+      boardsList = groups.boards;
+      venuesList = groups.venues || [];
+      for (const gv of (groups.events || [])) {
+        const ev = eventsList.find(e => e.id === gv.event_id);
+        if (ev && !ev.venue) ev.venue = gv.venue;
+      }
+      renderGbPicker();
       if (boardsList.length) {
         selectedBoardIds = selectedBoardIds.filter(id => boardsList.some(b => b.id === id));
         if (!selectedBoardIds.length) selectedBoardIds = [boardsList[0].id];
         lastSelectedBoardId = selectedBoardIds.at(-1);
         updateGbTitle();
         populateGbFromBoard(lastSelectedBoardId);
-        renderGbBoards();
+        renderGbPicker();
       } else {
         selectedBoardIds = [];
         lastSelectedBoardId = null;

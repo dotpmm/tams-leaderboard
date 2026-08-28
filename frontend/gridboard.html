@@ -410,6 +410,113 @@
     .tams-screen .signage-title { max-width: min(1120px, 88vw); }
     .tams-screen .signage-sub { white-space: pre-line; max-width: min(980px, 86vw); }
 
+    .fw-screen {
+      height: 100%;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(200px, 30%) 1fr;
+      gap: clamp(16px, 2.4vw, 32px);
+      padding: 14px clamp(16px, 2vw, 26px);
+      min-height: 0;
+      align-items: center;
+    }
+    .fw-left {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 3.5vh, 34px);
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .fw-left img {
+      width: min(88%, 300px);
+      max-height: 34%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.55));
+    }
+    .fw-right {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 8px;
+    }
+    .fw-top {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 4.6vh, 54px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 0 42px rgba(255, 96, 21, 0.45), 0 2px 10px rgba(0,0,0,0.7);
+      flex-shrink: 0;
+    }
+    .fw-list {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(6px, 1.2vh, 12px);
+    }
+    .fw-row {
+      display: grid;
+      grid-template-columns: clamp(40px, 6vw, 72px) clamp(34px, 4vw, 54px) 1fr;
+      align-items: center;
+      gap: clamp(10px, 1.6vw, 20px);
+      padding: clamp(8px, 1.5vh, 14px) clamp(14px, 2vw, 22px);
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      min-height: 0;
+    }
+    .fw-row.fw-1 {
+      background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 18%, transparent), rgba(6,6,12,0.55));
+      border-color: color-mix(in oklab, var(--gold) 60%, transparent);
+      box-shadow: 0 0 40px color-mix(in oklab, var(--gold) 20%, transparent);
+    }
+    .fw-row.fw-2 { background: linear-gradient(90deg, color-mix(in oklab, var(--silver) 13%, transparent), rgba(6,6,12,0.55)); border-color: color-mix(in oklab, var(--silver) 45%, transparent); }
+    .fw-row.fw-3 { background: linear-gradient(90deg, color-mix(in oklab, var(--bronze) 13%, transparent), rgba(6,6,12,0.55)); border-color: color-mix(in oklab, var(--bronze) 45%, transparent); }
+    .fw-medal { font-size: clamp(26px, 4vw, 52px); line-height: 1; text-align: center; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5)); }
+    .fw-rank {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(24px, 4vw, 48px);
+      color: var(--paper);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .fw-row.fw-1 .fw-rank { color: var(--gold); text-shadow: 0 0 18px color-mix(in oklab, var(--gold) 60%, transparent); }
+    .fw-row.fw-2 .fw-rank { color: var(--silver); }
+    .fw-row.fw-3 .fw-rank { color: var(--bronze); }
+    .fw-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .fw-school {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(18px, 3.4vh, 38px);
+      line-height: 1.15;
+      color: #fff;
+      overflow-wrap: anywhere;
+    }
+    .fw-row.fw-1 .fw-school { color: #fff; }
+    .fw-desc {
+      font-size: clamp(12px, 1.6vh, 19px);
+      color: var(--muted);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .fw-row.empty { opacity: 0.6; }
+    .fw-row.empty .fw-school { color: var(--muted); }
+
     ::-webkit-scrollbar { display: none; }
 
     #connect-screen {
@@ -470,6 +577,9 @@
       .multi-grid { grid-template-columns: 1fr; }
       .break-logos img { height: clamp(36px, 6.8vh, 72px); }
       #header, #footer { padding-left: 14px; padding-right: 14px; }
+      .fw-screen { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .fw-left { flex-direction: row; justify-content: center; gap: 14px; padding: 8px 12px; }
+      .fw-left img { width: auto; max-width: 34%; max-height: 90px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -566,13 +676,14 @@
       upcoming_event: 'next_event'
     };
 
-const stageEl = document.getElementById('stage-screen');
+    const stageEl = document.getElementById('stage-screen');
     let boardId = null;
     let connectionId = null;
     let state = { mode: 'multi_leaderboard', config: { event_ids: [1, 2, 3, 4] } };
     let eventData = {};
     let lastSig = null;
     let countdownTimer = null;
+    let scheduledTimer = null;
 
     function eventSlugFromUrl() {
       const m = location.pathname.match(/^\/gridboard\/([^/?#]+)/);
@@ -626,27 +737,77 @@ const stageEl = document.getElementById('stage-screen');
       return meta.venue ? `<div class="signage-venue">Venue: ${escHtml(meta.venue)}</div>` : '';
     }
 
+    function parseStartTime(startTime) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(startTime || '').trim());
+      if (!m) return null;
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +m[1], +m[2], 0, 0);
+      if (target.getTime() <= now.getTime()) {
+        const diffMs = now.getTime() - target.getTime();
+        if (diffMs < 1000 * 90) {
+          return target;
+        }
+        target.setDate(target.getDate() + 1);
+      }
+      return target;
+    }
+
     function startCountdown(elId, startTime) {
       clearInterval(countdownTimer);
       const el = () => document.getElementById(elId);
+      const target = parseStartTime(startTime);
       const update = () => {
         const node = el();
         if (!node) { clearInterval(countdownTimer); return; }
-        let mins = null;
-        const m = /^(\d{1,2}):(\d{2})$/.exec((startTime || '').trim());
-        if (m) {
-          const target = new Date();
-          target.setHours(+m[1], +m[2], 0, 0);
-          mins = Math.round((target - Date.now()) / 60000);
+        if (!target) {
+          node.innerHTML = `Starting soon`;
+          return;
         }
-        node.innerHTML = mins === null
-          ? `Starting soon`
+        const mins = Math.ceil((target.getTime() - Date.now()) / 60000);
+        node.innerHTML = mins > 60
+          ? `Starting in <b>${Math.floor(mins / 60)}h ${mins % 60}m</b>`
           : mins > 0
             ? `Starting in <b>${mins}</b> min${mins !== 1 ? 's' : ''}`
             : `Starting now`;
       };
       update();
       countdownTimer = setInterval(update, 20000);
+    }
+
+    function clearScheduledTimer() {
+      if (scheduledTimer) { clearTimeout(scheduledTimer); scheduledTimer = null; }
+    }
+
+    function scheduleTransition(mode, config) {
+      clearScheduledTimer();
+      if (mode !== 'next_event') return;
+      const target = parseStartTime(config.start_time);
+      if (!target) return;
+      const delay = target.getTime() - Date.now();
+      const logScheduled = { boardId, event_id: config.event_id, scheduled_time: config.start_time, target_epoch: target.getTime() };
+      if (delay <= 0) {
+        console.info('gridboard: scheduled transition is due, applying now', logScheduled);
+        applyScheduledTransition(config);
+        return;
+      }
+      console.info('gridboard: scheduling transition', logScheduled, 'in_ms', delay);
+      const maxDelay = 2147483647;
+      if (delay > maxDelay) {
+        scheduledTimer = setTimeout(() => { scheduleTransition(mode, config); }, maxDelay);
+        return;
+      }
+      scheduledTimer = setTimeout(() => {
+        console.info('gridboard: executing scheduled transition', logScheduled, 'at', new Date().toISOString());
+        applyScheduledTransition(config);
+      }, delay);
+    }
+
+    function applyScheduledTransition(config) {
+      if (!config || config.event_id == null) return;
+      const nextMode = 'current_event';
+      state = { mode: nextMode, config: { event_id: config.event_id } };
+      lastSig = null;
+      render();
     }
 
     function buildScreen(mode, config) {
@@ -766,6 +927,42 @@ const stageEl = document.getElementById('stage-screen');
             </section>`
           };
         }
+        case 'final_winner': {
+          const winners = (config.final_winners || []).slice(0, 5);
+          const medals = [
+            { sym: '🥇', cls: 'fw-1' },
+            { sym: '🥈', cls: 'fw-2' },
+            { sym: '🥉', cls: 'fw-3' },
+            { sym: '🏅', cls: 'fw-4' },
+            { sym: '🏅', cls: 'fw-5' }
+          ];
+          const items = [1, 2, 3, 4, 5].map(rank => {
+            const w = winners.find(x => Number(x.rank) === rank);
+            const medal = medals[rank - 1];
+            if (!w) return `<div class="fw-row ${medal.cls} empty">
+              <div class="fw-medal">${medal.sym}</div>
+              <div class="fw-rank">${rank}</div>
+              <div class="fw-body"><div class="fw-school">—</div><div class="fw-desc">Pending</div></div>
+            </div>`;
+            return `<div class="fw-row ${medal.cls}">
+              <div class="fw-medal">${medal.sym}</div>
+              <div class="fw-rank">${rank}</div>
+              <div class="fw-body"><div class="fw-school">${escHtml(w.school)}</div>${w.description ? `<div class="fw-desc">${escHtml(w.description)}</div>` : ''}</div>
+            </div>`;
+          }).join('');
+          return {
+            html: `<section class="signage-screen fw-screen">
+              <div class="fw-left">
+                <img src="/static/assets/pesu-logo.png" alt="PES University" />
+                <img src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
+              </div>
+              <div class="fw-right">
+                <div class="fw-top">Champions of TAMS 2026</div>
+                <div class="fw-list">${items}</div>
+              </div>
+            </section>`
+          };
+        }
         default:
           return { html: `<section class="signage-screen"><div class="signage-badge">Standby</div></section>` };
       }
@@ -809,6 +1006,7 @@ const stageEl = document.getElementById('stage-screen');
       const built = buildScreen(mode, config);
       stageEl.innerHTML = built.html;
       if (built.after) built.after();
+      scheduleTransition(mode, config);
     }
 
     function refreshLeaderboards() {
@@ -821,6 +1019,8 @@ const stageEl = document.getElementById('stage-screen');
           p.innerHTML = panelInner(p.dataset.event, eventData[String(p.dataset.event)] || []);
         });
       } else if (mode === 'winner') {
+        render(false);
+      } else if (mode === 'final_winner') {
         render(false);
       }
     }
@@ -894,6 +1094,14 @@ const stageEl = document.getElementById('stage-screen');
           if (msg.type === 'leaderboard_update') {
             eventData = msg.events || eventData;
             refreshLeaderboards();
+          }
+          if (msg.type === 'final_winner_update') {
+            if (normalizeMode(state.mode) === 'final_winner') {
+              const config = Object.assign({}, state.config || {}, { final_winners: msg.final_winners || [] });
+              state = { mode: state.mode, config };
+              lastSig = null;
+              render(false);
+            }
           }
         } catch (err) {
           console.warn('gridboard: bad message', err);
@@ -1039,8 +1247,10 @@ const stageEl = document.getElementById('stage-screen');
       if (!ws || ws.readyState > WebSocket.OPEN) { clearTimeout(reconnTimer); connect(); }
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && (!ws || ws.readyState > WebSocket.OPEN)) {
-        clearTimeout(reconnTimer); connect();
+      if (document.visibilityState === 'visible') {
+        clearScheduledTimer();
+        scheduleTransition(normalizeMode(state.mode), state.config || {});
+        if (!ws || ws.readyState > WebSocket.OPEN) { clearTimeout(reconnTimer); connect(); }
       }
     });
 

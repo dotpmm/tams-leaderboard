@@ -88,15 +88,91 @@
 
   var sessions = new WeakMap();
 
+  function clearAnimFallback(el) {
+    var prev = el.querySelector(".rb-afall");
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+  }
+
+  var _afallStyleInjected = false;
+  function injectAfallStyle() {
+    if (_afallStyleInjected) return;
+    _afallStyleInjected = true;
+    try {
+      var st = document.createElement("style");
+      st.textContent =
+        "@keyframes rbitsShift{0%{transform:translate3d(-3%,-2%,0) rotate(-3deg) scale(1.08)}50%{transform:translate3d(2%,1%,0) rotate(2deg) scale(1.15)}100%{transform:translate3d(1%,-1%,0) rotate(0deg) scale(1.05)}}";
+      document.head.appendChild(st);
+    } catch (e) {}
+  }
+
+  function setAnimatedFallback(el, opts) {
+    // Graceful, self-animating layer used while WebGL is unavailable/lost, so the
+    // background never goes black. Mirrors the prism hues/timing, cheap CSS only.
+    injectAfallStyle();
+    clearAnimFallback(el);
+    var accent = hexToRgb(opts && opts.accent);
+    var a = Math.round(accent[0] * 255), g = Math.round(accent[1] * 255), b = Math.round(accent[2] * 255);
+    var div = document.createElement("div");
+    div.className = "rb-afall";
+    div.setAttribute("aria-hidden", "true");
+    div.style.cssText =
+      "position:absolute;inset:0;z-index:5;width:100%;height:100%;overflow:hidden;pointer-events:none;" +
+      "background:linear-gradient(135deg,#06070c 0%,rgba(" + a + "," + g + "," + b + ",0.22) 50%,#06070c 100%);" +
+      "animation:rbitsShift 26s ease-in-out infinite alternate;";
+    el.insertBefore(div, el.firstChild);
+  }
+
+  // One shared low-frequency watchdog. WebGL context loss is the likely cause of a
+  // permanently black background (buffer cleared, loop feeding a dead context), and it
+  // can happen without a reliable restore event on some drivers. This detects a stalled
+  // renderer while visible+running and re-initializes it so it recovers automatically.
+  var watchdogTimer = null;
+  var watchdogList = [];
+
+  function watchdogTick() {
+    var now = performance.now();
+    for (var i = watchdogList.length - 1; i >= 0; i--) {
+      var s = watchdogList[i];
+      if (!s || !s.running || s.lost) continue;
+      if (s.checkEvery && (now - s.lastCheck) < s.checkEvery) continue;
+      s.lastCheck = now;
+      if (s.lastFrame && (now - s.lastFrame) > s.stallMs) {
+        // Renderer looks frozen -> force a clean rebuild (self-heal).
+        if (s._rebuild) { try { s._rebuild("watchdog"); } catch (e) {} }
+      }
+    }
+  }
+
+  function ensureWatchdog() {
+    if (!watchdogTimer) {
+      watchdogTimer = setInterval(watchdogTick, 2000);
+      if (watchdogTimer.unref) watchdogTimer.unref();
+    }
+  }
+
+  function dropWatchdog(s) {
+    var i = watchdogList.indexOf(s);
+    if (i >= 0) watchdogList.splice(i, 1);
+  }
+
   function stop(el) {
     var s = sessions.get(el);
     if (!s) return;
     sessions.delete(el);
+    dropWatchdog(s);
     if (s.raf) cancelAnimationFrame(s.raf);
     s.running = false;
     if (s.io) { try { s.io.disconnect(); } catch (e) {} }
     window.removeEventListener("resize", s.onResize);
     document.removeEventListener("visibilitychange", s.onVis);
+    try { canvasRemove(s.canvas); } catch (e) {}
+    clearAnimFallback(el);
+    try {
+      if (s.gl) {
+        var ext = s.gl.getExtension("WEBGL_lose_context");
+        if (ext) ext.loseContext();
+      }
+    } catch (e) {}
     if (s.effect && s.effect.dispose) { try { s.effect.dispose(); } catch (e) {} }
     if (s.canvas && s.canvas.parentNode) s.canvas.parentNode.removeChild(s.canvas);
   }
@@ -113,7 +189,7 @@
     }
     stop(el);
     var def = DEFS[name];
-    if (!def) { setFallback(el, opts); return null; }
+    if (!def) { setAnimatedFallback(el, opts); return null; }
     if (opts.reducedMotion) { setFallback(el, opts); return null; }
 
     var canvas = document.createElement("canvas");
@@ -123,61 +199,118 @@
 
     var gl = getGL(canvas);
     if (!gl || (def.webgl2 && !(gl instanceof WebGL2RenderingContext))) {
-      canvas.remove();
-      setFallback(el, opts);
-      return null;
-    }
-
-    var effect;
-    try {
-      effect = def.create(gl, canvas, opts);
-    } catch (err) {
-      try { var ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); } catch (e2) {}
-      canvas.remove();
-      setFallback(el, opts);
+      canvasRemove(canvas);
+      setAnimatedFallback(el, opts);
       return null;
     }
 
     var s = {
-      el: el, name: name, canvas: canvas, gl: gl, effect: effect,
-      raf: 0, running: false, last: 0, io: null
+      el: el, name: name, canvas: canvas, gl: gl,
+      raf: 0, running: false, last: 0, io: null,
+      lost: false, lastFrame: 0, lastCheck: 0, stallMs: 7000,
+      checkEvery: 4000, _rebuild: null
     };
     sessions.set(el, s);
 
+    // Attempt to (re)build the GL effect. Returns true on success.
+    function buildEffect() {
+      var effect;
+      try { effect = def.create(gl, canvas, opts); } catch (e) { effect = null; }
+      if (effect && effect.resize) { try { effect.resize(); } catch (e2) {} }
+      s.effect = effect;
+      if (effect) clearAnimFallback(s.el);
+      return !!effect;
+    }
+
+    function teardownEffect(effect) {
+      if (effect && effect.dispose) { try { effect.dispose(); } catch (e2) {} }
+    }
+
     function loop(now) {
-      if (!s.running) return;
+      if (!s.running || s.lost) return;
       var t = now * 0.001;
       var dt = Math.min(0.05, (now - s.last) / 1000);
       s.last = now;
-      try { effect.frame(t, dt); } catch (e) {}
+      s.lastFrame = now;
+      if (s.effect) { try { s.effect.frame(t, dt); } catch (e) {} }
       s.raf = requestAnimationFrame(loop);
     }
+
     function resume() {
-      if (s.running) return;
+      if (s.running || s.lost) return;
       s.running = true;
       s.last = performance.now();
+      s.lastFrame = s.last;
       s.raf = requestAnimationFrame(loop);
+      ensureWatchdog();
     }
+
     function pause() {
       s.running = false;
       if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
     }
+
     function onVis() {
       if (document.hidden) pause(); else resume();
     }
-    s.onResize = function () { if (effect.resize) effect.resize(); };
+
+    // Full, safe re-initialization used on context restore and by the watchdog so the
+    // background recovers automatically instead of staying black.
+    s._rebuild = function (why) {
+      if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
+      var wasRunning = s.running;
+      s.running = false;
+      teardownEffect(s.effect);
+      s.effect = null;
+      if (!buildEffect()) {
+        // GL unusable; keep a live animated layer so we never show black.
+        setAnimatedFallback(s.el, opts);
+        dropWatchdog(s);
+        return;
+      }
+      if (wasRunning) { s.running = true; s.last = performance.now(); s.lastFrame = s.last; s.raf = requestAnimationFrame(loop); }
+      if (why && typeof console !== "undefined" && console.warn) console.warn("rbits: rebuilt prism background (" + why + ")");
+    };
+
+    s.onLost = function (e) {
+      try { e.preventDefault(); } catch (e1) {}
+      s.lost = true;
+      pause();
+      teardownEffect(s.effect);
+      s.effect = null;
+      setAnimatedFallback(s.el, opts);
+    };
+    s.onRestored = function () {
+      s.lost = false;
+      if (!buildEffect()) { s.lost = true; setAnimatedFallback(s.el, opts); return; }
+      if (!document.hidden) resume();
+    };
+
+    s.onResize = function () { if (s.effect && s.effect.resize) { try { s.effect.resize(); } catch (e) {} } };
     s.onVis = onVis;
 
+    canvas.addEventListener("webglcontextlost", s.onLost, false);
+    canvas.addEventListener("webglcontextrestored", s.onRestored, false);
     window.addEventListener("resize", s.onResize);
     document.addEventListener("visibilitychange", s.onVis);
     if (typeof ResizeObserver !== "undefined") {
-      s.io = new ResizeObserver(function () { if (effect.resize) effect.resize(); });
+      s.io = new ResizeObserver(function () { if (s.effect && s.effect.resize) s.effect.resize(); });
       s.io.observe(el);
     }
-    try { effect.resize(); } catch (e) {}
-    resume();
+
+    if (buildEffect()) {
+      watchdogList.push(s);
+      s.lastCheck = performance.now();
+      ensureWatchdog();
+      resume();
+    } else {
+      setAnimatedFallback(el, opts);
+      dropWatchdog(s);
+    }
     return s;
   }
+
+  function canvasRemove(c) { if (c && c.parentNode) c.parentNode.removeChild(c); }
 
   RBits.start = start;
   RBits.stop = stop;

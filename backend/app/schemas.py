@@ -48,6 +48,12 @@ class GridboardEventConnectRequest(BaseModel):
     event: str = Field(..., min_length=1, max_length=100)
 
 
+class FinalWinnerEntry(BaseModel):
+    rank: int = Field(..., ge=1, le=5)
+    school: str = Field(..., min_length=1, max_length=200)
+    description: str = Field(default="", max_length=500)
+
+
 class GridboardUpdateRequest(BaseModel):
     mode: Literal[
         "next_event",
@@ -58,6 +64,7 @@ class GridboardUpdateRequest(BaseModel):
         "single_leaderboard",
         "multi_leaderboard",
         "winner",
+        "final_winner",
         "tams",
     ]
     event_id: int | None = Field(default=None, ge=1, le=EVENT_COUNT)
@@ -68,6 +75,7 @@ class GridboardUpdateRequest(BaseModel):
     title: str | None = Field(default=None, max_length=120)
     description: str | None = Field(default=None, max_length=1000)
     board_ids: list[int] = Field(default_factory=list, max_length=100)
+    final_winners: list[FinalWinnerEntry] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def validate_mode(self):
@@ -81,6 +89,12 @@ class GridboardUpdateRequest(BaseModel):
             raise ValueError("message is required for break mode")
         if self.mode == "tams" and not self.title:
             raise ValueError("title is required for TAMS mode")
+        if self.mode == "final_winner":
+            if not self.final_winners:
+                raise ValueError("At least one winner entry is required for final_winner mode")
+            ranks = [w.rank for w in self.final_winners]
+            if len(ranks) != len(set(ranks)):
+                raise ValueError("Duplicate ranks are not allowed")
         return self
 
 

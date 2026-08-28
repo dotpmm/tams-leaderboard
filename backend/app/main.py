@@ -31,7 +31,8 @@ from .db import (
     get_db,
     init_db,
 )
-from .pubsub import cache, close_redis, init_redis, publish_admin_event, publish_event_metadata_update, publish_gridboard_update, publish_settings_update, publish_update, redis_listener
+from .gridlog import log_state_change
+from .pubsub import cache, close_redis, init_redis, publish_admin_event, publish_event_metadata_update, publish_final_winner_update, publish_gridboard_update, publish_settings_update, publish_update, redis_listener
 
 logging.basicConfig(
     level=logging.INFO,
@@ -296,7 +297,7 @@ def gridboard_event_summary(board) -> dict[str, str | int | None]:
     return {
         "event_id": board.event_id,
         "event_name": grid.get("event") or (f"Event {board.event_id}" if board.event_id else ""),
-        "venue": grid.get("venue") or "",
+        "venue": board.venue or grid.get("venue") or "",
         "building": grid.get("building") or "",
     }
 
@@ -310,6 +311,7 @@ def serialize_gridboard(board, connected: bool) -> dict:
         "last_seen": board.last_seen.isoformat() if board.last_seen else None,
         "connected": connected,
         **gridboard_event_summary(board),
+        "venue": board.venue or "",
     }
 
 
@@ -680,6 +682,50 @@ async def gridboards(db: AsyncSession = Depends(get_db), _=Depends(require_admin
     return [serialize_gridboard(board, board.id in connected) for board in boards]
 
 
+@app.get("/api/gridboard/groups")
+async def gridboard_groups(db: AsyncSession = Depends(get_db)):
+    connected = manager.connected_boards()
+    boards = await crud.list_gridboards(db)
+
+    events: dict[int, dict] = {}
+    for i in range(1, EVENT_COUNT + 1):
+        grid = GRID_EVENTS.get(i) or {}
+        events[i] = {
+            "event_id": i,
+            "name": grid.get("event") or f"Event {i}",
+            "venue": grid.get("venue") or "",
+            "building": grid.get("building") or "",
+            "board_ids": [],
+        }
+
+    venues: dict[str, dict] = {}
+    venue_name_for_event: dict[int, str] = {}
+
+    for b in boards:
+        e = events.get(b.event_id)
+        if e:
+            e["board_ids"].append(b.id)
+        venue_name = (b.venue or "").strip()
+        venue_for_board = venue_name
+        if not venue_for_board and e:
+            venue_for_board = (e["venue"] or "").strip()
+        if venue_for_board:
+            v = venues.setdefault(venue_for_board, {"venue": venue_for_board, "board_ids": [], "event_ids": []})
+            v["board_ids"].append(b.id)
+            if b.event_id and (b.event_id not in v["event_ids"]):
+                v["event_ids"].append(b.event_id)
+            if b.event_id:
+                venue_name_for_event[b.event_id] = venue_for_board
+
+    all_board_ids = [b.id for b in boards]
+    return {
+        "boards": [serialize_gridboard(b, b.id in connected) for b in boards],
+        "events": [e for e in events.values()],
+        "venues": [v for v in venues.values()],
+        "all_board_ids": all_board_ids,
+    }
+
+
 @app.post("/api/gridboard/event-register")
 async def register_event_gridboard(body: schemas.GridboardEventConnectRequest, request: Request, db: AsyncSession = Depends(get_db)):
     event_id = parse_event_identifier(body.event)
@@ -690,6 +736,9 @@ async def register_event_gridboard(body: schemas.GridboardEventConnectRequest, r
     name = grid.get("event") or ""
     display_name = f"Event {event_id} - {name}" if name else f"Event {event_id}"
     board = await crud.create_gridboard_for_event(db, event_id, display_name)
+    if board.venue is None and grid.get("venue"):
+        board.venue = str(grid["venue"]).strip()
+        await db.commit()
     await publish_admin_event({"event": "gridboards_changed", "board_id": board.id, "counts": manager.counts()})
     logger.info("Gridboard auto-connected: id=%d event=%d name=%s", board.id, event_id, board.display_name)
     return {
@@ -755,13 +804,30 @@ async def bulk_configure_gridboards(body: schemas.GridboardUpdateRequest, reques
     failed = []
     for board_id in body.board_ids:
         try:
+            old = await crud.gridboard_state(db, board_id)
             board = await crud.update_gridboard(db, board_id, body.mode, config)
         except Exception as exc:
             failed.append({"id": board_id, "error": str(exc)})
+            log_state_change(
+                board_id=board_id,
+                event_id=getattr(board, "event_id", None) if "board" in locals() else None,
+                venue=getattr(board, "venue", None) if "board" in locals() else None,
+                new_mode=body.mode, new_config=config,
+                operation="bulk_configure", source="admin", scheduled_time=body.start_time,
+                status="failed", error=str(exc),
+            )
             continue
         state = {"id": board.id, "mode": board.current_mode, "config": board.current_config}
         await publish_gridboard_update(board.id, state)
         results.append(state)
+        log_state_change(
+            board_id=board_id,
+            event_id=board.event_id,
+            venue=board.venue,
+            prev_mode=old.current_mode, prev_config=old.current_config,
+            new_mode=board.current_mode, new_config=board.current_config,
+            operation="bulk_configure", source="admin", scheduled_time=body.start_time,
+        )
     await audit(
         db,
         request,
@@ -784,6 +850,8 @@ async def configure_gridboard(board_id: int, body: schemas.GridboardUpdateReques
     board = await crud.update_gridboard(db, board_id, body.mode, config)
     state = {"id": board.id, "mode": board.current_mode, "config": board.current_config}
     await publish_gridboard_update(board_id, state)
+    if body.mode == "final_winner":
+        await publish_final_winner_update(body.final_winners)
     await audit(
         db,
         request,
@@ -794,4 +862,12 @@ async def configure_gridboard(board_id: int, body: schemas.GridboardUpdateReques
         metadata={"board_id": board_id, "config": config},
     )
     await publish_admin_event({"event": "gridboards_changed", "board_id": board_id, "counts": manager.counts()})
+    log_state_change(
+        board_id=board_id,
+        event_id=board.event_id,
+        venue=board.venue,
+        prev_mode=old_mode, prev_config=old.current_config,
+        new_mode=board.current_mode, new_config=board.current_config,
+        operation="configure", source="admin", scheduled_time=body.start_time,
+    )
     return state

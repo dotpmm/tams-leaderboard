@@ -41,6 +41,7 @@ class Gridboard(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     display_name: Mapped[str] = mapped_column(String(200), nullable=False, default="")
     event_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    venue: Mapped[str | None] = mapped_column(String(200), nullable=True)
     connection_id: Mapped[str | None] = mapped_column(String(36), nullable=True, unique=True)
     current_mode: Mapped[str] = mapped_column(String(30), nullable=False, default="multi_event")
     current_config: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)

@@ -236,6 +236,8 @@ async def create_gridboard_for_event(db: AsyncSession, event_id: int, display_na
             current_config={"event_ids": list(range(1, 11))},
         )
         db.add(board)
+    if board.event_id is None:
+        board.event_id = event_id
     board.display_name = display_name
     board.connection_id = connection_id
     board.connected_at = datetime.utcnow()

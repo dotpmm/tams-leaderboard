@@ -19,6 +19,7 @@ COPY frontend/ ./frontend/
 COPY static/ ./static/
 COPY finalreglist.json ./
 COPY grid_converted.json ./
+COPY seed_mods.py ./
 
 RUN mkdir -p /app/static/events && chown -R app:app /app/static /app/frontend /app/backend
 

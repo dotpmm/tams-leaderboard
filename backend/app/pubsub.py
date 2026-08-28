@@ -69,6 +69,10 @@ async def publish_admin_event(payload: dict[str, Any]) -> None:
     await publish_update(json.dumps({"type": "admin_event", **payload}))
 
 
+async def publish_final_winner_update(final_winners: list[dict[str, Any]]) -> None:
+    await publish_update(json.dumps({"type": "final_winner_update", "final_winners": final_winners}))
+
+
 async def redis_listener(manager: Any) -> None:
     while True:
         pubsub = None
@@ -106,6 +110,13 @@ async def redis_listener(manager: Any) -> None:
                         await manager.broadcast_all_gridboards(json.dumps({
                             "type": "event_metadata_update",
                             "events": parsed["events"],
+                        }))
+                        continue
+
+                    if parsed.get("type") == "final_winner_update":
+                        await manager.broadcast_all_gridboards(json.dumps({
+                            "type": "final_winner_update",
+                            "final_winners": parsed.get("final_winners", []),
                         }))
                         continue
 
