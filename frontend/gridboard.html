@@ -245,32 +245,33 @@
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
     }
 
-    .break-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(20px, 4vw, 56px);
-      width: 100%;
-    }
-    .break-row img { height: clamp(52px, 10.5vh, 135px); width: auto; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.5)); }
     .break-title {
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: clamp(56px, 12vw, 160px);
+      font-size: clamp(48px, 10vw, 140px);
       letter-spacing: 0.14em;
       line-height: 1;
       color: #fff;
       text-shadow: 0 0 60px rgba(255, 96, 21, 0.55), 0 0 120px rgba(255, 212, 70, 0.25);
     }
-    .break-note {
-      margin-top: clamp(10px, 2vh, 22px);
-      padding-bottom: 6px;
-      font-size: clamp(15px, 2vw, 26px);
+    .break-desc {
+      margin-top: clamp(8px, 1.6vh, 18px);
+      font-size: clamp(16px, 2.2vw, 30px);
       font-weight: 600;
       color: var(--paper);
-      border-bottom: 2px dashed rgba(237, 237, 237, 0.45);
-      max-width: min(760px, 80vw);
+      text-align: center;
+      max-width: min(820px, 82vw);
+      white-space: normal;
     }
+    .break-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(20px, 4vw, 56px);
+      margin-top: clamp(18px, 4vh, 44px);
+      width: 100%;
+    }
+    .break-logos img { height: clamp(52px, 10.5vh, 135px); width: auto; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.5)); }
 
     .single-split {
       height: 100%;
@@ -467,7 +468,7 @@
       .single-left { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 14px; }
       .single-left img { max-height: 64px; max-width: 30%; }
       .multi-grid { grid-template-columns: 1fr; }
-      .break-row img { height: clamp(36px, 6.8vh, 72px); }
+      .break-logos img { height: clamp(36px, 6.8vh, 72px); }
       #header, #footer { padding-left: 14px; padding-right: 14px; }
     }
 
@@ -686,12 +687,12 @@
           const note = String(config.sub_message || '').trim();
           return {
             html: `<section class="signage-screen">
-              <div class="break-row">
+              <div class="break-title">BREAK</div>
+              <div class="break-desc">${escHtml(note || 'We will be right back')}</div>
+              <div class="break-logos">
                 <img src="/static/assets/tams-2026.webp" alt="TAMS 2026" />
-                <div class="break-title">BREAK</div>
                 <img src="/static/assets/ola.webp" alt="Break" />
               </div>
-              ${note ? `<div class="break-note">${escHtml(note)}</div>` : ''}
               <div class="countdown-pill">${backText}</div>
             </section>`
           };
