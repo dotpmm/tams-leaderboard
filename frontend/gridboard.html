@@ -505,7 +505,7 @@
     </footer>
   </div>
 
-  <div id="connect-screen">
+  <div id="connect-screen" class="hidden">
     <div class="connect-panel">
       <h1>Gridboard</h1>
       <p>Enter a display name for this screen.</p>
@@ -566,13 +566,27 @@
       upcoming_event: 'next_event'
     };
 
-    const stageEl = document.getElementById('stage-screen');
+const stageEl = document.getElementById('stage-screen');
     let boardId = null;
     let connectionId = null;
     let state = { mode: 'multi_leaderboard', config: { event_ids: [1, 2, 3, 4] } };
     let eventData = {};
     let lastSig = null;
     let countdownTimer = null;
+
+    function eventSlugFromUrl() {
+      const m = location.pathname.match(/^\/gridboard\/([^/?#]+)/);
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+
+    function showStandby(title, detail) {
+      hideConnectScreen();
+      stageEl.innerHTML = `<section class="signage-screen">
+        <div class="signage-badge">Standby</div>
+        <div class="signage-title" style="font-size:clamp(20px,3.5vw,46px);">${escHtml(title)}</div>
+        ${detail ? `<div class="signage-sub">${escHtml(detail)}</div>` : ''}
+      </section>`;
+    }
 
     function escHtml(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -888,18 +902,29 @@
 
       ws.onclose = (ev) => {
         console.warn('gridboard: socket closed code=' + ev.code + ' reason=' + (ev.reason || 'none') + ' clean=' + ev.wasClean);
+        const slug = eventSlugFromUrl();
         if (ev.code === 4001) {
           clearStoredConnection();
-          showConnectScreen();
-          setStatus(false, 'Disconnected');
           stopHeartbeat();
+          if (slug) {
+            setStatus(false, 'Reconnecting…');
+            autoConnect(slug);
+          } else {
+            showConnectScreen();
+            setStatus(false, 'Disconnected');
+          }
           return;
         }
         if (ev.code === 4002) {
           clearStoredConnection();
-          showConnectScreen('This gridboard was disconnected by the administrator.');
-          setStatus(false, 'Disconnected');
           stopHeartbeat();
+          if (slug) {
+            setStatus(false, 'Disconnected');
+            showStandby('This gridboard was disconnected by the administrator.');
+          } else {
+            showConnectScreen('This gridboard was disconnected by the administrator.');
+            setStatus(false, 'Disconnected');
+          }
           return;
         }
         setStatus(false, 'Reconnecting…');
@@ -961,6 +986,26 @@
       }
     }
 
+    async function autoConnect(eventSlug) {
+      try {
+        const r = await fetch('/api/gridboard/event-register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: eventSlug })
+        });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Auto-connect failed');
+        storeConnection(body.gridboard_id, body.connection_id);
+        state = { mode: body.mode, config: body.config };
+        hideConnectScreen();
+        connect();
+      } catch (ex) {
+        setStatus(false, 'Disconnected');
+        stopHeartbeat();
+        showStandby('Could not connect to Gridboard', ex.message);
+      }
+    }
+
     document.getElementById('connect-form').addEventListener('submit', async e => {
       e.preventDefault();
       const errEl = document.getElementById('connect-err');
@@ -1000,19 +1045,23 @@
     });
 
     async function boot() {
-      const restored = await tryReconnect();
-      if (restored) {
+      const slug = eventSlugFromUrl();
+      await loadEventsMeta();
+      setHeaderText(settings.header_text);
+      try { applyBackground(); } catch (err) { console.warn('gridboard: background failed', err); }
+      if (slug) {
         hideConnectScreen();
-        connect();
-        await loadEventsMeta();
-        setHeaderText(settings.header_text);
-        try { applyBackground(); } catch (err) { console.warn('gridboard: background failed', err); }
+        setStatus(false, 'Connecting…');
+        await autoConnect(slug);
       } else {
-        showConnectScreen();
-        setStatus(false, 'Ready');
-        await loadEventsMeta();
-        setHeaderText(settings.header_text);
-        try { applyBackground(); } catch (err) { console.warn('gridboard: background failed', err); }
+        const restored = await tryReconnect();
+        if (restored) {
+          hideConnectScreen();
+          connect();
+        } else {
+          showConnectScreen();
+          setStatus(false, 'Ready');
+        }
       }
     }
 

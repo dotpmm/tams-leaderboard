@@ -1,0 +1,128 @@
+[
+  {
+    "EventID": 1,
+    "Event": "Treasure Trek",
+    "Building": "MRD",
+    "Venue": "MRD Auditorium\nGolden tree \nTDM \nCafeteria \nMRD Ground Floor\nJogging track\nChess (GJBC-Sports)\n2A\nPesu 52 \nVending machine\nTechpark parking\nTechpark Aquarium \nGym (GJBC-Sports)\nTech park Statue\nYoga Room \nTunnel\nElephat Meural\nMoot Court "
+  },
+  {
+    "EventID": 2,
+    "Event": "Episodes: Escape",
+    "Building": "Panini Block",
+    "Venue": "full F Block"
+  },
+  {
+    "EventID": 3,
+    "Event": "Whodunnit: A Murder Mystery",
+    "Building": "GJB",
+    "Venue": "1A, 1B, 2A, 2B, GJBC CLIC Classrooms"
+  },
+  {
+    "EventID": 4,
+    "Event": "Bid to Survive!",
+    "Building": "GJB",
+    "Venue": "GJBC MBA classrooms: 2nd, 3rd, 4th Floors"
+  },
+  {
+    "EventID": 5,
+    "Event": "Future City Challenge",
+    "Building": "Tech Park",
+    "Venue": "2nd and 3rd floor"
+  },
+  {
+    "EventID": 6,
+    "Event": "The Director’s Arena",
+    "Building": "GJB",
+    "Venue": "GJBC 2nd floor law block"
+  },
+  {
+    "EventID": 7,
+    "Event": "ARCADE.in (eSports)",
+    "Building": "BE Block",
+    "Venue": "1st floor, 2nd floor, 3rd floor, 1st/2nd Floor Seminar Hall"
+  },
+  {
+    "EventID": 8,
+    "Event": "Money Heist",
+    "Building": "GJB",
+    "Venue": "GJBC Law block: 5th and 6th floor"
+  },
+  {
+    "EventID": 9,
+    "Event": "Dark Web Rises: Decoding the unseen",
+    "Building": "GJB",
+    "Venue": "PESU 52 + JAGOS nest"
+  },
+  {
+    "EventID": 10,
+    "Event": "Media Mayhem",
+    "Building": "GJB",
+    "Venue": "GJBC MBA classrooms: 5th floor"
+  },
+  {
+    "EventID": 11,
+    "Event": "Survival on Technotron:  A Robotics Hackathon ",
+    "Building": "BE Block",
+    "Venue": "4th floor"
+  },
+  {
+    "EventID": 12,
+    "Event": "Studio Stories",
+    "Building": "GJB",
+    "Venue": "GJBC Design block: 6th and 7th floor + Design Quad"
+  },
+  {
+    "EventID": 13,
+    "Event": "The Odyssey",
+    "Building": "BE Block",
+    "Venue": "9th floor and 10th floor Classrooms + Commmon Space"
+  },
+  {
+    "EventID": 14,
+    "Event": "Cipher Atlas: Know your World",
+    "Building": "BE Block",
+    "Venue": "5 Seminar Halls"
+  },
+  {
+    "EventID": 15,
+    "Event": "Legal Quest",
+    "Building": "GJB",
+    "Venue": "GJBC Law block: 3rd and 4th floor - Moot Court"
+  },
+  {
+    "EventID": 16,
+    "Event": "Bid2Build: Ideas to impact",
+    "Building": "MRD",
+    "Venue": "CIE + BCA classrooms (MRD Basement)"
+  },
+  {
+    "EventID": 17,
+    "Event": "Frame And Fortune: Every scene retold",
+    "Building": "BE Block",
+    "Venue": "7th Floor Classrooms (4)"
+  },
+  {
+    "EventID": 18,
+    "Event": "Hidden in the Ranks: Trust no-one",
+    "Building": "BE Block",
+    "Venue": "6th floor common space"
+  },
+  {
+    "EventID": 19,
+    "Event": "Sportify",
+    "Building": "GJB",
+    "Venue": "Basketball and badminton court"
+  },
+  {
+    "EventID": 20,
+    "Event": "Food Wars",
+    "Building": "Tech Park",
+    "Venue": "Tech park 4th, 5th, and 1st floor seminar hall"
+  },
+  {
+    "EventID": 21,
+    "Event": "Science Symposium - The Science Fest",
+    "Building": "Student Lounge",
+    "Venue": "Student lounge pathway"
+  }
+]

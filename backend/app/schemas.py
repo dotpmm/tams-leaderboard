@@ -44,6 +44,10 @@ class GridboardConnectRequest(BaseModel):
     registration_code: str | None = Field(default=None, max_length=256)
 
 
+class GridboardEventConnectRequest(BaseModel):
+    event: str = Field(..., min_length=1, max_length=100)
+
+
 class GridboardUpdateRequest(BaseModel):
     mode: Literal[
         "next_event",

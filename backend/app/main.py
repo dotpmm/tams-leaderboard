@@ -25,6 +25,7 @@ from .config import (
 )
 from .crud import search_registrations_async
 from .events_config import get_event_metadata
+from .grid_config import GRID_EVENTS, parse_event_identifier
 from .db import (
     AsyncSessionLocal,
     get_db,
@@ -88,7 +89,10 @@ async def event_metadata_with_details(db: AsyncSession) -> list[dict]:
     for i in range(1, EVENT_COUNT + 1):
         meta = get_event_metadata(i)
         detail = details.get(i)
-        meta["venue"] = detail.venue if detail else ""
+        grid = GRID_EVENTS.get(i) or {}
+        meta["venue"] = grid.get("venue") or (detail.venue if detail else "")
+        meta["grid_event"] = grid.get("event") or ""
+        meta["building"] = grid.get("building") or ""
         events.append(meta)
     return events
 
@@ -287,6 +291,28 @@ def require_same_origin(request: Request) -> None:
 _NO_CACHE = {"Cache-Control": "no-cache"}
 
 
+def gridboard_event_summary(board) -> dict[str, str | int | None]:
+    grid = GRID_EVENTS.get(board.event_id) or {}
+    return {
+        "event_id": board.event_id,
+        "event_name": grid.get("event") or (f"Event {board.event_id}" if board.event_id else ""),
+        "venue": grid.get("venue") or "",
+        "building": grid.get("building") or "",
+    }
+
+
+def serialize_gridboard(board, connected: bool) -> dict:
+    return {
+        "id": board.id,
+        "display_name": board.display_name or f"Gridboard {board.id}",
+        "mode": board.current_mode,
+        "config": board.current_config,
+        "last_seen": board.last_seen.isoformat() if board.last_seen else None,
+        "connected": connected,
+        **gridboard_event_summary(board),
+    }
+
+
 @app.get("/")
 async def serve_ui():
     return FileResponse(FRONTEND, headers=_NO_CACHE)
@@ -294,6 +320,11 @@ async def serve_ui():
 
 @app.get("/gridboard")
 async def serve_gridboard():
+    return FileResponse(GRIDBOARD_FRONTEND, headers=_NO_CACHE)
+
+
+@app.get("/gridboard/{event_slug}")
+async def serve_event_gridboard(event_slug: str):
     return FileResponse(GRIDBOARD_FRONTEND, headers=_NO_CACHE)
 
 
@@ -476,14 +507,7 @@ async def admin_ws(websocket: WebSocket):
         await websocket.send_text(json.dumps({
             "type": "admin_event",
             "event": "gridboards_snapshot",
-            "boards": [{
-                "id": board.id,
-                "display_name": board.display_name or f"Gridboard {board.id}",
-                "mode": board.current_mode,
-                "config": board.current_config,
-                "last_seen": board.last_seen.isoformat() if board.last_seen else None,
-                "connected": board.id in manager.connected_boards(),
-            } for board in boards],
+            "boards": [serialize_gridboard(board, board.id in manager.connected_boards()) for board in boards],
             "counts": manager.counts(),
         }))
         while True:
@@ -653,14 +677,29 @@ async def moderator_delete(body: schemas.ScoreDeleteRequest, request: Request, d
 async def gridboards(db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
     connected = manager.connected_boards()
     boards = await crud.list_gridboards(db)
-    return [{
-        "id": board.id,
-        "display_name": board.display_name or f"Gridboard {board.id}",
+    return [serialize_gridboard(board, board.id in connected) for board in boards]
+
+
+@app.post("/api/gridboard/event-register")
+async def register_event_gridboard(body: schemas.GridboardEventConnectRequest, request: Request, db: AsyncSession = Depends(get_db)):
+    event_id = parse_event_identifier(body.event)
+    if event_id is None:
+        await audit(db, request, "GRIDBOARD_EVENT_REJECTED", target_username=body.event, status="failed")
+        raise HTTPException(status_code=404, detail="Event not found")
+    grid = GRID_EVENTS.get(event_id) or {}
+    name = grid.get("event") or ""
+    display_name = f"Event {event_id} - {name}" if name else f"Event {event_id}"
+    board = await crud.create_gridboard_for_event(db, event_id, display_name)
+    await publish_admin_event({"event": "gridboards_changed", "board_id": board.id, "counts": manager.counts()})
+    logger.info("Gridboard auto-connected: id=%d event=%d name=%s", board.id, event_id, board.display_name)
+    return {
+        "gridboard_id": board.id,
+        "display_name": board.display_name,
+        "connection_id": board.connection_id,
         "mode": board.current_mode,
         "config": board.current_config,
-        "last_seen": board.last_seen,
-        "connected": board.id in connected,
-    } for board in boards]
+        **gridboard_event_summary(board),
+    }
 
 
 @app.post("/api/gridboard/connect")

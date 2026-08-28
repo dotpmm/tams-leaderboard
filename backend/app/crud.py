@@ -226,6 +226,25 @@ async def get_gridboard_by_connection(db: AsyncSession, connection_id: str) -> G
     return await db.scalar(select(Gridboard).where(Gridboard.connection_id == connection_id))
 
 
+async def create_gridboard_for_event(db: AsyncSession, event_id: int, display_name: str) -> Gridboard:
+    connection_id = str(uuid.uuid4())
+    board = await db.scalar(select(Gridboard).where(Gridboard.event_id == event_id))
+    if board is None:
+        board = Gridboard(
+            display_name=display_name,
+            event_id=event_id,
+            current_config={"event_ids": list(range(1, 11))},
+        )
+        db.add(board)
+    board.display_name = display_name
+    board.connection_id = connection_id
+    board.connected_at = datetime.utcnow()
+    board.last_seen = datetime.utcnow()
+    await db.commit()
+    await db.refresh(board)
+    return board
+
+
 async def reconnect_gridboard(db: AsyncSession, board_id: int, connection_id: str) -> Gridboard | None:
     board = await db.get(Gridboard, board_id)
     if board is None or board.connection_id != connection_id:

@@ -376,18 +376,6 @@
         </section>
 
         <section>
-          <div class="head">Event Venue</div>
-          <div class="body">
-            <form id="form-venue">
-              <label>Event<select id="venue-event"></select></label>
-              <label>Venue<input id="venue-input" maxlength="200" placeholder="e.g. MRD Auditorium"></label>
-              <button>Update Venue</button>
-              <div class="notice" id="venue-notice" role="alert"></div>
-            </form>
-          </div>
-        </section>
-
-        <section>
           <div class="head">Gridboard Header Text</div>
           <div class="body">
             <form id="form-header">
@@ -633,19 +621,27 @@
     function renderGbBoards() {
       const grid = document.getElementById('boards-grid');
       if (!boardsList.length) {
-        grid.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:12px;text-align:center;">No gridboards connected yet. Open /gridboard on any device to register one.</div>';
+        grid.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:12px;text-align:center;">No gridboards connected yet. Open /gridboard/event_13 (or /gridboard) on any device to register one.</div>';
         return;
       }
       grid.innerHTML = boardsList.map(b => {
         const cls = selectedBoardIds.includes(b.id) ? 'board-card selected' : 'board-card';
+        const title = b.event_id ? `Event ${escHtml(b.event_id)}` : escHtml(b.display_name);
+        const eventInfo = b.event_id
+          ? `<div style="display:flex;flex-direction:column;gap:1px;min-width:0;overflow:hidden;">
+              <span style="font-size:11px;line-height:1.35;">${escHtml(b.event_name)}</span>
+              <span class="muted" style="font-size:11px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(b.venue)}">Venue: ${escHtml(b.venue)}</span>
+            </div>`
+          : '';
         return `<div class="${cls}" data-id="${b.id}" tabindex="0" role="button" aria-pressed="${selectedBoardIds.includes(b.id)}">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80%;">${escHtml(b.display_name)}</b>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${title}</b>
             <span class="status-dot ${b.connected ? 'online' : ''}"></span>
           </div>
+          ${eventInfo}
           <span class="board-mode">${escHtml(modeLabel(b.mode))}</span>
           <span class="muted">${b.connected ? 'Connected' : 'Offline'}</span>
-          ${b.connected ? `<button class="icon-action off" data-disconnect="${b.id}" title="Disconnect" aria-label="Disconnect ${escHtml(b.display_name)}" style="align-self:flex-end;margin-top:4px;" onclick="event.stopPropagation();disconnectBoard(${b.id})">${ICON_POWER}</button>` : ''}
+          ${b.connected ? `<button class="icon-action off" data-disconnect="${b.id}" title="Disconnect" aria-label="Disconnect ${escHtml(title)}" style="align-self:flex-end;margin-top:4px;" onclick="event.stopPropagation();disconnectBoard(${b.id})">${ICON_POWER}</button>` : ''}
         </div>`;
       }).join('');
     }
@@ -741,10 +737,6 @@
           updateGbTitle();
           loadStats();
         }
-        if (msg.event === 'events_changed') {
-          eventsList = await api('/api/events');
-          refreshVenueInput();
-        }
       };
       adminWs.onopen = () => {
         try { adminWs.send('ping'); } catch {}
@@ -755,33 +747,6 @@
       };
       adminWs.onerror = () => { try { adminWs.close(); } catch {} };
     }
-
-    function refreshVenueInput() {
-      const eventId = +document.getElementById('venue-event').value;
-      const event = eventsList.find(e => e.id === eventId);
-      document.getElementById('venue-input').value = event?.venue || '';
-    }
-
-    document.getElementById('venue-event').addEventListener('change', refreshVenueInput);
-    document.getElementById('form-venue').addEventListener('submit', async e => {
-      e.preventDefault();
-      const notice = document.getElementById('venue-notice');
-      notice.className = 'notice';
-      try {
-        const eventId = +document.getElementById('venue-event').value;
-        const result = await api(`/admin/events/${eventId}/venue`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ venue: document.getElementById('venue-input').value.trim() })
-        });
-        const event = eventsList.find(x => x.id === eventId);
-        if (event) event.venue = result.venue;
-        notice.textContent = result.venue ? 'Venue saved.' : 'Venue cleared.';
-      } catch (err) {
-        notice.className = 'notice err';
-        notice.textContent = err.message;
-      }
-    });
 
     document.getElementById('form-header').addEventListener('submit', async e => {
       e.preventDefault();
@@ -855,10 +820,8 @@
       eventsList = events;
       document.getElementById('mod-event').innerHTML = events.map(x => `<option value="${x.id}">${escHtml(x.name)}</option>`).join('');
       document.getElementById('gb-event').innerHTML = events.map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('');
-      document.getElementById('venue-event').innerHTML = events.map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('');
       document.getElementById('gb-trailer-event').innerHTML = events.filter(e => TRAILER_EVENT_IDS.includes(e.id)).map(e => `<option value="${e.id}">${escHtml(e.name)}</option>`).join('');
       document.getElementById('gb-events').innerHTML = events.map(e => `<label><input type="checkbox" value="${e.id}"> ${escHtml(e.name)}</label>`).join('');
-      refreshVenueInput();
 
       await loadHeaderSetting();
       await loadModerators(events);
